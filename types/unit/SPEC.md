@@ -20,7 +20,7 @@
 | 並び | 12行 = 3状態 × 4方向。行 0-3 `idle` / 4-7 `walk` / 8-11 `attack`、各ブロック内は down, up, left, right。ゲーム側が `row = state_index * 4 + direction_index` で読むので、順番は変えられない |
 | コマ | `idle` 2 / `walk` 4 / `attack` 3。列数は最大コマ数に揃え、余りは透明 |
 | 構成 | `walk` は `[base, walk_a, base, walk_b]`、`attack` は `[atk_wind, atk_hit, base]`。中間と戻りは `base` の流用 |
-| 色 | `palette/master.json` を使う。色を足すときは描く前に `probe_colors.py` で草・道・床の色に対して測る |
+| 色 | `palette/uses/unit.json` と `common.json` の用途の色。色見本を足すときは描く前に `probe_colors.py` で草・道・床の色に対して測る |
 
 ## ファイル配置
 

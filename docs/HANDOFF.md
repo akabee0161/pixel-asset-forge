@@ -143,14 +143,14 @@ pixel-assets/
 # type: face
 # size: 32x32
 # light: upper-left
-# map: o=outline e=hair_hi f=hair_base g=hair_sh h=hair_dark a=skin_hi ...
+# map: o=contour e=face_hair_hi f=face_hair_base g=face_hair_shadow h=face_hair_dark a=face_skin_hi ...
 ................................
 .............oooooo.............
 ...........ofeeeeeffo...........
 （以下32行）
 ```
 
-- `map` の名前は `palette/uses/<型>.json`（と `common.json`）の用途の色を参照する（2026-10-30 にパレットを色見本と用途の色に分けた）
+- `map` の名前は `palette/uses/<型>.json`（と `common.json`）の用途の色を参照する（2026-12-09 にパレットを色見本と用途の色に分けた）
 - `.` は背景（透過または型ごとの背景処理）
 - 1行＝32文字。`validate.py` が長さを検証する
 

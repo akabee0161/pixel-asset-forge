@@ -139,7 +139,7 @@ class RepositoryTest(unittest.TestCase):
     """Threshold regression. If these start firing, the thresholds or the
     palette moved, and the spec in docs/ needs revisiting.
 
-    入力は tests/fixtures/ の写し（2026-10-16 に assets/ から写した。絵を描き直しても、このテストは落ちない）。
+    入力は tests/fixtures/ の写し（2026-12-09 に assets/ から写した。絵を描き直しても、このテストは落ちない）。
     パレットは現役の palette/ を（色見本の段で）読むので、パレットが動いたら気付ける。"""
 
     def assert_report(self, relative: str, hard: int, warn: int):
