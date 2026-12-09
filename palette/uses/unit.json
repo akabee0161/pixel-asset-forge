@@ -1473,5 +1473,30 @@
     "swatch": "gold_hi",
     "kind": "ornament",
     "note": "ミストのローブのベルトのバックル"
+  },
+  "blade_shadow": {
+    "swatch": "steel_shadow",
+    "kind": "blade",
+    "note": "武器の刃・穂先（暗）"
+  },
+  "hair_blue_hi": {
+    "swatch": "hair_hi",
+    "kind": "hair",
+    "note": "青い髪（明）。PR 3 で一枚絵のロランを消すまでの暫定"
+  },
+  "hair_blue_base": {
+    "swatch": "hair_base",
+    "kind": "hair",
+    "note": "青い髪（中）。同上"
+  },
+  "hair_blue_shadow": {
+    "swatch": "hair_shadow",
+    "kind": "hair",
+    "note": "青い髪（暗）。同上"
+  },
+  "hair_blue_dark": {
+    "swatch": "hair_dark",
+    "kind": "hair",
+    "note": "青い髪（最暗）。同上"
   }
 }
