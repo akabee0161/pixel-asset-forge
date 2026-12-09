@@ -13,7 +13,7 @@
   `unit` は `reference/` を持たない。手本は `assets/unit/roran/`、複製の土台は `types/unit/base/` の素体。
 - **目視の前に `tools/validate.py` を通す。** 行長・未定義文字・パレット外参照は
   機械で落とす。目視はそれを通ってからにする。
-- **パレットに色を足すなら、描く前に `tools/probe_colors.py` で測る。**
+- **パレットに色（色見本）を足すなら、描く前に `tools/probe_colors.py` で測る。**
   隣り合わせる**予定**のペアを先に当てて、`has_lightness_edge` か ΔE のどちらかを
   超える色を選んでから描く。描いた後に `check_colors.py` を通しても（実測どおり）
   ほとんど何も拾わないが、描く前に使うと設計の道具になる。草原セットでは樹冠の
@@ -69,12 +69,13 @@
 # size: 32x32
 # light: upper-left
 # bg: gradient:#1c1834->#323256
-# map: o=outline e=hair_hi f=hair_base g=hair_shadow
+# map: o=contour e=face_hair_hi f=face_hair_base g=face_hair_shadow
 ................................
 （size で宣言した行数ぶん続く）
 ```
 
-- `map` の値は `palette/master.json` のキー。色は必ずここ経由で参照する。
+- `map` の値は `palette/uses/<型>.json` か `common.json` の用途の色の名前。色は必ずここ経由で参照する（用途の色が色見本 `palette/swatches.json` と種類 `palette/kinds.json` を指す。README 2.1）。
+- 用途の色を足すときは、種類と説明を書く。
 - `.` は背景。`bg` は `transparent` / `#rrggbb` / `gradient:#rrggbb->#rrggbb`。
 - `# max_colors: N` を書くと使用色数の上限が検査される（任意）。
 - コロンを含まない `#` 行はコメント。コロンを含む行は正しいヘッダでなければ失敗する。

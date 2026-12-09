@@ -5,8 +5,8 @@
 
 MAPPING.json::
 
-    {"rules":  [{"glob": "assets/part/equip/dagger/*.txt", "from": "stone_hi", "to": "weapon_blade_hi"}, ...],
-     "pixels": [{"file": "assets/part/body/gau/core_down_base.txt", "points": [[x, y], ...], "to": "hair_gau_base"}]}
+    {"rules":  [{"glob": "assets/unit/roran/*.txt", "from": "stone_hi", "to": "blade_hi"}, ...],
+     "pixels": [{"file": "assets/unit/roran/down_base.txt", "points": [[x, y], ...], "to": "weapon_shaft_base"}]}
 
 ``glob`` and ``file`` are paths relative to the forge root (the directory that
 holds ``tools/``). The first rule whose glob matches and whose ``from`` equals
