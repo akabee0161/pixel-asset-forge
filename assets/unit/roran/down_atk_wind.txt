@@ -6,7 +6,7 @@
 # map: e=hair_blue_hi f=hair_blue_base g=hair_blue_shadow h=hair_blue_dark
 # map: p=clothes_blue_hi q=clothes_blue_base r=clothes_blue_shadow
 # map: m=shield_hi n=shield_base s=shield_shadow
-# map: i=blade_hi j=blade_base k=blade_shadow
+# map: i=blade_hi j=blade_base
 # map: w=belt_strap x=legwear_brown
 ........oo......................
 .......oijo.....................

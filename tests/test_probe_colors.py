@@ -78,8 +78,8 @@ class VerdictTest(unittest.TestCase):
 
 class IsOutlineTest(unittest.TestCase):
     def test_a_use_colour_pointing_at_the_outline_swatch_is_an_outline(self):
-        # 輪郭の色見本を指す用途の色は、名前が contour でなくても輪郭（眼帯 eyepatch は色見本 outline）
-        for name in ("outline", "contour", "eyepatch"):
+        # 輪郭の色見本を指す用途の色は、名前が contour でなくても輪郭（顔の瞳孔 face_pupil は色見本 outline）
+        for name in ("outline", "contour", "face_pupil"):
             self.assertTrue(probe_colors.is_outline(name), name)
 
     def test_other_colours_and_literals_are_not(self):
