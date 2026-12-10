@@ -113,20 +113,31 @@ def plan(cfg: UnitConfig, config: Path, root: Path,
 
 
 def failure_lines(name: str, text: str) -> list[str]:
-    """失敗の行。validate は理由を次の字下げの行に出すので、失敗の行に続けてつなぐ。"""
+    """失敗の行。validate は理由を次の字下げの行に出すので、理由ごとに失敗の行へつなぎ、1 理由 1 件にする
+    （同じグリッドの別の理由を、片方の例外で隠さないため）。"""
     prefix = "差あり " if name == "compose" else "FAIL "
     lines: list[str] = []
+    head: str | None = None
+    reasons = 0
     for line in text.splitlines():
         if line.startswith(prefix):
             lines.append(line)
-        elif name == "validate" and lines and line.startswith(" ") and line.strip():
-            lines[-1] += "  " + line.strip()
+            head, reasons = line, 0
+        elif name == "validate" and head is not None and line.startswith(" ") and line.strip():
+            if reasons == 0:
+                lines[-1] = f"{head}  {line.strip()}"
+            else:
+                lines.append(f"{head}  {line.strip()}")
+            reasons += 1
     return lines
 
 
 def covered_by(line: str, exception: dict) -> bool:
-    head = line.split(":", 1)[0]
-    names = set(NAME_RE.findall(head)) | set(head.split())  # 空白で区切った語も（validate のファイルのパス）
+    if line.startswith("差あり "):  # compose: 差あり <コマ>（<パス>）。パスにユニット ID と同じ名前があっても、コマ名だけを見る
+        names = {line[len("差あり "):].split("（", 1)[0].strip()}
+    else:
+        head = line.split(":", 1)[0]
+        names = set(NAME_RE.findall(head)) | set(head.split())  # 空白で区切った語も（validate のファイルのパス）
     return bool(names & set(exception["frames"])) and exception["what"] in line
 
 
@@ -192,6 +203,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ok   {name}{note}")
         for line in noted:
             print(f"       {line}")
+        if name == "unit_check":  # 増えた輪郭の切れ目は報告だけ（終了コードは変えない）。1 件ずつ目で確かめるので出力に残す
+            for line in text.splitlines():
+                if line.startswith("切れ目（"):
+                    print(f"       {line}")
     for i, exception in enumerate(cfg.exceptions):
         if not used[i]:
             print(f"使われなかった例外: {exception['check']} {','.join(exception['frames'])} 「{exception['what']}」")

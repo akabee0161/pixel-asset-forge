@@ -140,6 +140,35 @@ class UnitRulesTest(unittest.TestCase):
         self.assertEqual(unit_rules.failure_lines("validate", text),
                          ["FAIL assets/unit/t/down_base.txt  row 3: length 31, expected 32"])
 
+    def test_validate_reasons_are_separate_failures(self):
+        # 同じグリッドの 2 つの理由は別の失敗。行の長さだけの例外で、未定義文字まで隠さない（CodeRabbit PR 3）
+        text = "FAIL a.txt\n       row 3: length 31, expected 32\n       row 4: undefined character 'z'\n"
+        lines = unit_rules.failure_lines("validate", text)
+        self.assertEqual(lines, ["FAIL a.txt  row 3: length 31, expected 32",
+                                 "FAIL a.txt  row 4: undefined character 'z'"])
+        length_only = exception(check="validate", frames=["a"], what="length 31")
+        self.assertTrue(covered_by(lines[0], length_only))
+        self.assertFalse(covered_by(lines[1], length_only))
+
+    def test_a_compose_exception_matches_the_frame_not_the_path(self):
+        # ユニット ID が down_base のとき、パスに down_base があっても up_base の差分を通さない（CodeRabbit PR 3）
+        line = "差あり up_base（/x/assets/unit/down_base/up_base.txt）"
+        self.assertFalse(covered_by(line, exception(check="compose", frames=["down_base"], what="差あり")))
+        self.assertTrue(covered_by(line, exception(check="compose", frames=["up_base"], what="差あり")))
+
+    def test_unit_check_open_edge_report_is_shown_without_failing(self):
+        real = unit_rules.run
+        report = "切れ目（down_walk_a、base から増えた分）: (3,4) (5,6)\n増えた切れ目: 2 件（報告だけ。1件ずつ目で確かめる）\n脚の中心: ok\n"
+
+        def fake(name, argv):
+            return (0, report) if name == "unit_check" else real(name, argv)
+
+        with mock.patch.object(unit_rules, "run", fake):
+            code, out = self.fx.run(main)
+        self.assertEqual(code, 0, out)
+        self.assertIn("ok   unit_check", out)
+        self.assertIn("切れ目（down_walk_a、base から増えた分）: (3,4) (5,6)", out)
+
     def test_a_tool_stopping_on_bad_input_exits_2(self):
         with mock.patch.object(unit_rules, "run", lambda name, argv: (2, "error: 読めない\n")):
             code, out = self.fx.run(main)

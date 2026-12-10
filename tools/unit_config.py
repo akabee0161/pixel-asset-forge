@@ -294,6 +294,12 @@ def load_unit_config(path: Path, root: Path = REPO_ROOT) -> UnitConfig:
                 raise UnitConfigError(
                     f"{where}: {flag} の部品に compose の keep は使えない（eye_check が組んだ絵と違う画素を見る）")
 
+    for key, role in data["parts"].items():
+        if role.get("fist"):  # 見えない向きにも両手の拳の層を置く（types/unit/SPEC.md）。空の部品でよいが、層は全コマに要る
+            lacking = sorted(name for name, frame in frames.items() if key not in frame.parts)
+            if lacking:
+                raise UnitConfigError(f"{path.name} の parts.{key}: 拳の層が無いコマ {', '.join(lacking)}（見えなくても空の部品を置く）")
+
     directions = {frame.direction for frame in frames.values()}
     _keys(data["orders"], set(directions), f"{path.name} の orders")
     orders = {}

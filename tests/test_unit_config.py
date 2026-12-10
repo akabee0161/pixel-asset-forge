@@ -137,6 +137,11 @@ class LoadTest(unittest.TestCase):
         del self.fx.checks["eyes"]["up"]
         self.assertConfigError("eyes.up が無い")
 
+    def test_a_fist_layer_missing_from_a_frame_stops(self):
+        # 見えない向きにも両手の拳の層を置く決まり（types/unit/SPEC.md）。空の部品でよいが、層は要る（CodeRabbit PR 3）
+        del self.fx.frames["up_walk_a"]["sword_hand"]
+        self.assertConfigError("up_walk_a")
+
     def test_fist_size_must_look_like_3x2(self):
         self.fx.checks["parts"]["sword_hand"]["fist_sizes"] = ["3*2"]
         self.assertConfigError("3x2 の形でない")
