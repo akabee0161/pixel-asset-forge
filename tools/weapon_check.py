@@ -418,7 +418,10 @@ def load(directory: Path, blade, weapon, hand) -> dict[str, Analysis]:
     for path in sorted(directory.glob("*.txt")):
         if _direction(path.stem) in DIRECTIONS:
             try:
-                frames[path.stem] = Analysis(read_frame(path), blade, weapon, hand)
+                frame = read_frame(path)
+                if any(len(row) != len(frame) for row in frame):  # 行数だけで 32px・48px を決めない
+                    raise WeaponCheckError(f"{path.name}: コマが正方形でない（幅 {len(frame[0]) if frame else 0}、高さ {len(frame)}）")
+                frames[path.stem] = Analysis(frame, blade, weapon, hand)
             except ScaleError as exc:
                 raise WeaponCheckError(f"{path.name}: {exc}") from None
     if not frames:
@@ -478,6 +481,8 @@ def main(argv: list[str] | None = None) -> int:
                 if not path.is_file():
                     raise WeaponCheckError(f"{args.ref}: 武器を持たせる前のコマ {name}.txt が無い")
                 refs[name] = read_frame(path)
+                if len(refs[name]) != frames[name].size or any(len(row) != frames[name].size for row in refs[name]):
+                    raise WeaponCheckError(f"{path.name}: 大きさが完成のコマ（{frames[name].size}x{frames[name].size}）と違う")
     except (GridError, WeaponCheckError, EnemyError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

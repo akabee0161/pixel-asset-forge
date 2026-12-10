@@ -579,6 +579,26 @@ class MainTest(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertIn("left_base", err)
 
+    def test_a_frame_that_is_not_square_exits_two(self):
+        # 幅 48・高さ 32 を行数だけで 32px と決めると、右端の武器を見逃して 0 を返した（CodeRabbit PR 3）
+        with tempfile.TemporaryDirectory() as tmp:
+            wide = [[None] * 48 for _ in range(32)]
+            wide[10][47] = "contour"
+            self.write(Path(tmp), "down_base", wide)
+            code, _, err = self.run_main([tmp, *self.ARGS])
+            self.assertEqual(code, 2)
+            self.assertIn("正方形", err)
+
+    def test_a_reference_of_another_size_exits_two(self):
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as ref:
+            big = blank(48)
+            big[10][40] = "contour"
+            self.write(Path(ref), "left_base", big)
+            self.write(Path(tmp), "left_base", standing())
+            code, _, err = self.run_main([tmp, *self.ARGS, "--ref", ref, "--far", "left"])
+            self.assertEqual(code, 2)
+            self.assertIn("大きさ", err)
+
     def test_missing_directory_exits_two(self):
         code, _, err = self.run_main(["/nonexistent/unit", *self.ARGS])
         self.assertEqual(code, 2)
