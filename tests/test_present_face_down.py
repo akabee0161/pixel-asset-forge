@@ -13,7 +13,7 @@ from PIL import Image
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
-from face_down import CHARS, cluster, downsample  # noqa: E402
+from face_down import CHARS, cluster, downsample, transition_positions  # noqa: E402
 from face_down import main as face_down_main  # noqa: E402
 from present import LABEL, PAD, build_sheet  # noqa: E402
 from present import main as present_main  # noqa: E402
@@ -61,6 +61,15 @@ class FaceDownTest(unittest.TestCase):
         rows, colours = cluster(img)
         self.assertEqual(rows, ["00."])
         self.assertEqual(colours, [("#c82828", 2)])
+
+
+class TransitionTest(unittest.TestCase):
+    def test_a_transparent_to_opaque_edge_is_found_even_when_the_rgb_is_the_same(self):
+        img = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+        for x in range(64, 128):
+            for y in range(128):
+                img.putpixel((x, y), (0, 0, 0, 255))
+        self.assertIn(64, transition_positions(img, "x", 1))
 
 
 class FaceDownShapeTest(unittest.TestCase):

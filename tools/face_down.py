@@ -18,6 +18,12 @@ from PIL import Image
 
 CHARS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ!@$%^&*+=?<>~"
 EDGE_THRESHOLD = 60
+BACKDROP = 200  # 透明な所を、確認用の画像（_q_x8.png）と同じ灰色の上に載せた色で比べる
+
+
+def _on_backdrop(p: tuple[int, ...]) -> tuple[float, float, float]:
+    alpha = p[3] / 255
+    return tuple(p[i] * alpha + BACKDROP * (1 - alpha) for i in range(3))
 
 
 def transition_positions(img: Image.Image, axis: str, count: int) -> list[int]:
@@ -28,7 +34,8 @@ def transition_positions(img: Image.Image, axis: str, count: int) -> list[int]:
         for b in range(other):
             p = img.getpixel((a, b) if axis == "x" else (b, a))
             q = img.getpixel((a - 1, b) if axis == "x" else (b, a - 1))
-            if sum(abs(p[i] - q[i]) for i in range(3)) > EDGE_THRESHOLD:
+            pc, qc = _on_backdrop(p), _on_backdrop(q)
+            if sum(abs(pc[i] - qc[i]) for i in range(3)) > EDGE_THRESHOLD:
                 hits[a] += 1
     return sorted(sorted(range(size), key=lambda i: -hits[i])[:count])
 

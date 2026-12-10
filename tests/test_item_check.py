@@ -84,6 +84,30 @@ class ItemCheckTest(unittest.TestCase):
         self.assertIn("undecodable.txt", out)
         self.assertIn("FAIL bad.txt", out)
 
+    def test_a_missing_trailing_row_is_an_input_error(self):
+        # ヘッダは 16x16 のまま、末尾の透明な行を消した絵。軸上の2画素だけなので、行数を見ないと ok になる
+        text = item_text({(7, 8), (8, 7)})
+        path = self.write("a.txt", text.rstrip("\n").rsplit("\n", 1)[0] + "\n")
+        code, out = self.run_main(path)
+        self.assertEqual(code, 2)
+        self.assertIn("a.txt", out)
+
+    def test_a_short_row_is_an_input_error(self):
+        lines = item_text({(7, 8), (8, 7)}).splitlines()
+        lines[-1] = lines[-1][:-1]
+        code, _ = self.run_main(self.write("a.txt", "\n".join(lines) + "\n"))
+        self.assertEqual(code, 2)
+
+    def test_a_rotated_item_with_a_short_source_row_is_an_input_error_and_the_rest_is_still_checked(self):
+        lines = item_text(SYMMETRIC).splitlines()
+        lines[-1] = lines[-1][:-1]  # 由来元の最後の行だけが15文字
+        self.write("source.txt", "\n".join(lines) + "\n")
+        derived = self.write("derived.txt", "# from: source.txt\n# transform: rotate_cw\n")
+        bad = self.write("bad.txt", item_text(SYMMETRIC | {(4, 4)}))
+        code, out = self.run_main(derived, bad)
+        self.assertEqual(code, 2)
+        self.assertIn("FAIL bad.txt", out)
+
     def test_non_item_is_an_input_error(self):
         path = self.write("a.txt", item_text(SYMMETRIC, kind="tile"))
         self.assertEqual(self.run_main(path)[0], 2)

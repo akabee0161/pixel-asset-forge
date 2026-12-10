@@ -248,6 +248,11 @@ class TransformTest(unittest.TestCase):
     def test_rotate_cw_swaps_the_axes(self):
         self.assertEqual(TRANSFORMS["rotate_cw"](self.ROWS), ["eca", "fdb"])
 
+    def test_rotating_rows_of_different_widths_is_a_grid_error(self):
+        for name in ("rotate_cw", "rotate_ccw"):
+            with self.subTest(name), self.assertRaises(GridError):
+                TRANSFORMS[name](["abc", "de"])
+
     def test_rotate_ccw_swaps_the_axes(self):
         self.assertEqual(TRANSFORMS["rotate_ccw"](self.ROWS), ["bdf", "ace"])
 

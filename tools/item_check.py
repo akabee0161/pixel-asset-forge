@@ -35,6 +35,8 @@ def asymmetric(grid) -> list[tuple[int, int]]:
         raise ItemCheckError(f"{grid.path.name}: type が item でない（{grid.type}）")
     if (grid.width, grid.height) != (SIZE, SIZE):  # 軸 x+y=15 は 16x16 の対角線（types/item/SPEC.md）
         raise ItemCheckError(f"{grid.path.name}: {SIZE}x{SIZE} でない（{grid.width}x{grid.height}）")
+    if len(grid.rows) != SIZE or any(len(row) != SIZE for row in grid.rows):  # parse() は行数と行幅を見ない
+        raise ItemCheckError(f"{grid.path.name}: 行数・行の長さが {SIZE}x{SIZE} と合わない")
     n = SIZE
     opaque = {(x, y) for y, row in enumerate(grid.rows) for x, ch in enumerate(row) if ch != BACKGROUND}
     return sorted(((x, y) for x, y in opaque if (n - 1 - y, n - 1 - x) not in opaque), key=lambda p: (p[1], p[0]))

@@ -66,12 +66,20 @@ def _rotate_180(rows: list[str]) -> list[str]:
     return [row[::-1] for row in rows[::-1]]
 
 
+def _same_width(rows: list[str]) -> None:
+    """A rotation indexes every row by column, so a short row would end in an IndexError."""
+    if len({len(row) for row in rows}) > 1:
+        raise GridError(f"rows are not all the same width ({sorted({len(row) for row in rows})}); cannot rotate")
+
+
 def _rotate_cw(rows: list[str]) -> list[str]:
+    _same_width(rows)
     height, width = len(rows), len(rows[0])
     return ["".join(rows[height - 1 - j][i] for j in range(height)) for i in range(width)]
 
 
 def _rotate_ccw(rows: list[str]) -> list[str]:
+    _same_width(rows)
     height, width = len(rows), len(rows[0])
     return ["".join(rows[j][width - 1 - i] for j in range(height)) for i in range(width)]
 
