@@ -112,7 +112,9 @@ def check_config_eyes(cfg: UnitConfig, colours) -> list[tuple[str, str]]:
     for name, frame in cfg.frames.items():
         eyes = cfg.eyes[frame.direction]
         if eyes is not None:
-            failures += look(name, eyes, head_pixels(cfg, frame), colours)
+            # 設定の目は base の位置。持ち上げたコマ（lift）の目は、base との差だけ上にある
+            dy = cfg.lift_of("base") - cfg.lift_of(frame.state)
+            failures += look(name, frozenset((x, y + dy) for x, y in eyes), head_pixels(cfg, frame), colours)
     return failures
 
 

@@ -192,6 +192,22 @@ class MainTest(unittest.TestCase):
             self.assertEqual(code, 0, err)
             self.assertIn("脚の中心: ok", out)
 
+    def test_the_outline_is_read_from_the_colour_not_the_letter_o(self):
+        # q=contour も輪郭。文字 o 決め打ちだと、歩きで輪郭だけが足されたとき脚の中心が動いたことになる（CodeRabbit PR 3）
+        maps = "q=contour b=skin_fair_base"
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+
+            def with_q(pixels):
+                return {p: ("q" if ch == "o" else ch) for p, ch in pixels.items()}
+
+            walk = with_q(body(12, 20, 19, 30))
+            walk[(20, 28)] = "q"  # 脚の外接の外に輪郭だけが増える
+            (d / "down_base.txt").write_text(grid_text(with_q(body(12, 20, 19, 30)), maps), encoding="utf-8")
+            (d / "down_walk_a.txt").write_text(grid_text(walk, maps), encoding="utf-8")
+            code, out, err = self.run_main([tmp])
+            self.assertEqual(code, 0, err)
+
     def test_core_without_the_core_file_exits_two(self):
         with tempfile.TemporaryDirectory() as tmp:
             unit, core = Path(tmp) / "unit", Path(tmp) / "core"

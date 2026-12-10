@@ -210,6 +210,7 @@ def _compose(body: Grid, layers: list[tuple[Grid, Layer]]):
 
     canvas = [[BACKGROUND] * body.width for _ in range(body.height)]
     labels: list[list[str | None]] = [[None] * body.width for _ in range(body.height)]
+    owners: list[list[int | None]] = [[None] * body.width for _ in range(body.height)]
     stacks: dict[tuple[int, int], list[tuple[int, str]]] = {}  # 画素 → 手前から (部品の番号, 文字)
     for index in reversed(stack_order([layer for _, layer in layers])):
         for pos, ch in planes[index][1].items():
@@ -225,21 +226,28 @@ def _compose(body: Grid, layers: list[tuple[Grid, Layer]]):
         index, ch = stack[pick]
         canvas[y][x] = ch
         labels[y][x] = planes[index][0]
+        owners[y][x] = index
 
     rows = ["".join(row) for row in canvas]
     used = {ch for row in rows for ch in row} - {BACKGROUND}
     kept = [[(ch, colour) for ch, colour in group if ch in used] for group in groups]
-    return rows, [group for group in kept if group], labels
+    return rows, [group for group in kept if group], labels, owners
 
 
 def compose_frame(body: Grid, layers: list[tuple[Grid, Layer]]) -> tuple[list[str], list[list[tuple[str, str]]]]:
-    rows, groups, _ = _compose(body, layers)
+    rows, groups, _, _ = _compose(body, layers)
     return rows, groups
 
 
 def compose_labels(body: Grid, layers: list[tuple[Grid, Layer]]) -> list[list[str | None]]:
     """画素ごとに、見えている部品のファイル名（素体は素体のファイル名、透明は None）。"""
     return _compose(body, layers)[2]
+
+
+def compose_owners(body: Grid, layers: list[tuple[Grid, Layer]]) -> list[list[int | None]]:
+    """画素ごとに、見えている部品の番号（素体は -1、layers の何番目かは 0 から、透明は None）。
+    ファイル名は別のフォルダの同名の部品と区別できないので、隠れ方を調べるときはこちらを使う。"""
+    return _compose(body, layers)[3]
 
 
 def open_hand_pixels(part: Grid, hand_colours: set[str] | frozenset[str]) -> list[tuple[int, int]]:

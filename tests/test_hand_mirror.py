@@ -89,6 +89,19 @@ class HandMirrorTest(HandMirrorBase):
         self.assertEqual(code, 1)
         self.assertIn("arrow_hand", out)
 
+    def test_two_hand_parts_with_the_same_name_are_an_input_error(self):
+        # 同じ名前の拳が 2 つあると、後の方が前の方を黙って上書きして比べる（CodeRabbit PR 3）
+        for d, x in (("down", 20), ("up", 10)):
+            layers = []
+            for suffix, y in (("base", 20), ("extra", 24)):
+                rel = f"parts/hand_{d}_{suffix}.txt"
+                self.ws.write(rel, grid_text(fist(x, y), FIST_MAP, self.size))
+                layers.append({"part": rel, "z": "front", "hand": True})
+            self.frames[f"{d}_base"] = {"body": "body.txt", "layers": layers}
+        code, out = self.run_check()
+        self.assertEqual(code, 2, out)
+        self.assertIn("hand", out)
+
     def test_a_frame_without_its_partner_fails(self):
         self.frame("down_base", {"bow_hand": (20, 20)})
         code, out = self.run_check()

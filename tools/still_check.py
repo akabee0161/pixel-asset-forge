@@ -64,14 +64,19 @@ def check(cfg: UnitConfig) -> list[tuple[str, str]]:
             if bad:
                 failures.append((name, f"芯の y<{leg_top} が base と違う画素 {len(bad)} 件"
                                        f"（y={outline_row} は輪郭が増えた所だけ通す）: {points(bad)}"))
-        for key in base.parts.keys() - frame.parts.keys():  # 盾がコマごと抜けても気付けるように
-            if cfg.role(key, "fixed"):
-                failures.append((name, f"{key} が無い（どのコマでも動かさない部品）"))
+        flies = bool(cfg.lift)  # 飛ぶユニットは、moves の部品（翼）を歩きでも動かしてよい
+
+        def holds_still(key: str) -> bool:
+            return bool(cfg.role(key, "fixed") or (walk and not (flies and cfg.role(key, "moves")))
+                        or (frame.state == "idle2" and not cfg.role(key, "moves")))
+
+        for key in base.parts.keys() - frame.parts.keys():  # 盾などがコマごと抜けても気付けるように
+            if holds_still(key):
+                rule = "どのコマでも動かさない" if cfg.role(key, "fixed") else "このコマでは動かさない"
+                failures.append((name, f"{key} が無い（{rule}部品）"))
         for key, part in frame.parts.items():
             fixed = cfg.role(key, "fixed")
-            flies = bool(cfg.lift)  # 飛ぶユニットは、moves の部品（翼）を歩きでも動かしてよい
-            if not (fixed or (walk and not (flies and cfg.role(key, "moves")))
-                    or (frame.state == "idle2" and not cfg.role(key, "moves"))):
+            if not holds_still(key):
                 continue
             if key not in base.parts:
                 failures.append((name, f"{key} が {base.name} に無い"))

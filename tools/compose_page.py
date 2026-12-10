@@ -22,7 +22,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from compose import ComposeError, compose_frame, compose_labels, load_config, open_hand_pixels, stack_order  # noqa: E402
+from compose import ComposeError, compose_frame, compose_owners, load_config, open_hand_pixels, stack_order  # noqa: E402
 from gridfile import BACKGROUND, REPO_ROOT, Grid, GridError, load_palette, parse  # noqa: E402
 
 SCALE = 6
@@ -58,7 +58,7 @@ def analyse_frame(spec, against: Path, name: str) -> dict:
     body = parse(spec.body)
     parts = [(parse(layer.part), layer) for layer in spec.layers]
     rows, groups = compose_frame(body, parts)
-    labels = compose_labels(body, parts)
+    owners = compose_owners(body, parts)
     charmap = {ch: colour for group in groups for ch, colour in group}
     composed = {(x, y): charmap[ch] for y, row in enumerate(rows) for x, ch in enumerate(row) if ch != BACKGROUND}
 
@@ -71,7 +71,7 @@ def analyse_frame(spec, against: Path, name: str) -> dict:
             dx, dy, hand = layer.dx, layer.dy, layer.hand
         pixels = _pixels(grid, dx, dy)
         file = grid.path.name
-        hidden = sorted(p for p in pixels if labels[p[1]][p[0]] != file)
+        hidden = sorted(p for p in pixels if owners[p[1]][p[0]] != index)
         open_px = [(x + dx, y + dy) for x, y in open_hand_pixels(grid, spec.hand_colours)] if hand else []
         items.append({"file": file, "pixels": pixels, "hidden": hidden, "open": sorted(open_px), "hand": hand})
 

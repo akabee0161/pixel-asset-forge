@@ -40,6 +40,19 @@ class UnitCheckError(Exception):
     """入力がこの検査の前提に合わない。"""
 
 
+def grid_rows(path: Path) -> list[str]:
+    """コマの行。輪郭（用途の色 contour）の文字を OUTLINE に直し、輪郭でない文字 o は別の文字に替える
+    （`q=contour` のように別の文字で輪郭を書いても、文字 o 決め打ちで脚と数えない）。"""
+    grid = parse(path)
+    table = {}
+    for ch, colour in grid.charmap.items():
+        if colour == "contour":
+            table[ord(ch)] = OUTLINE
+        elif ch == OUTLINE:
+            table[ord(ch)] = "\x00"
+    return [row.translate(table) for row in grid.rows]
+
+
 def _direction(name: str) -> str:
     return name.split("_", 1)[0]
 
@@ -84,7 +97,7 @@ def load_frames(directory: Path) -> dict[str, list[str]]:
     for path in sorted(directory.glob("*.txt")):
         if _direction(path.stem) not in DIRECTIONS:
             continue
-        frames[path.stem] = parse(path).rows
+        frames[path.stem] = grid_rows(path)
     if not frames:
         raise UnitCheckError(f"{directory}: <向き>_<名前>.txt が1つも無い")
     same_size(frames, directory)
@@ -149,7 +162,7 @@ def main(argv: list[str] | None = None) -> int:
                 path = args.core / f"core_{name}.txt"
                 if not path.is_file():
                     raise UnitCheckError(f"{args.core}: 芯 {path.name} が無い")
-                legs[name] = parse(path).rows
+                legs[name] = grid_rows(path)
             same_size(legs, args.core)
         failures = check_legs(legs, set(args.items))
         edges = new_edges(frames)

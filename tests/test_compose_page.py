@@ -50,6 +50,19 @@ class ComposePageTest(unittest.TestCase):
         self.assertIn("今の絵と違う画素 1", page)
         self.assertIn("(11,10)", page)
 
+    def test_parts_with_the_same_file_name_in_different_folders_are_told_apart(self):
+        # 同名の部品を重ねても、奥の部品の隠れた画素を数える（ラベルがファイル名だけだと、両方とも見えている扱いになる。CodeRabbit PR 3）
+        a = self.ws.write("a/p.txt", grid_text({(10, 10): "h"}, PART_MAP))
+        b = self.ws.write("b/p.txt", grid_text({(10, 10): "h"}, PART_MAP))
+        root = self.ws.root
+        config = {"unit": "t", "frames": {"down_base": {"body": str(root / "body.txt"), "layers": [
+            {"part": str(a), "z": "front"}, {"part": str(b), "z": "front"}]}}}
+        path = self.ws.write("compose/same.json", json.dumps(config))
+        code, _ = self.run_main(path)
+        self.assertEqual(code, 0)
+        # 素体（奥の部品 a の下）と a が、b に隠れる。ラベルがファイル名だけだと a は数えられず 1 件になる
+        self.assertEqual(self.out.read_text(encoding="utf-8").count("隠れている画素 1"), 2)
+
     def test_open_hand_part_still_makes_the_page(self):
         part = self.ws.write("open.txt", grid_text({(10, 12): "b"}, BODY_MAP))
         path = self.config({"part": str(part), "z": "front", "hand": True})

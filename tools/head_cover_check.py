@@ -71,8 +71,8 @@ def check(cfg: UnitConfig) -> list[tuple[str, str]]:
                     if not lo <= x <= hi:
                         out.add((x, y))
                 key = (hair.layer.part.stem, head.layer.part.stem)
-                prev = found.get(key, (rim, set()))
-                found[key] = (prev[0], prev[1] | out)
+                prev_rim, prev = found.get(key, (rim, set()))
+                found[key] = (rim if out and not prev else prev_rim, prev | out)  # 縁は、最初に逸脱したコマのもの
     return [(f"{h} と {g}", f"頭の高さ（y<={head_bottom}）で、髪が被り物の外に出る {len(px)} 件（縁 y={rim}）: {points(px)}")
             for (h, g), (rim, px) in sorted(found.items()) if px]
 

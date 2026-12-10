@@ -32,6 +32,17 @@ class EyeCheckTest(unittest.TestCase):
             if name.startswith("down_"):
                 face(layers["core"], [14, 17])
 
+    def test_a_lifted_frame_reads_the_configured_eyes_lifted_too(self):
+        # eyes と lift を併用すると、持ち上げたコマの目は設定の座標より lift の差だけ上にある（CodeRabbit PR 3）
+        self.fx.checks["lift"] = {"base": 0, "idle2": 1}
+        face(self.fx.frames["down_idle2"]["core"], [14, 17], top=10)  # いったん消して
+        for x in range(13, 19):
+            for y in (10, 11):
+                self.fx.frames["down_idle2"]["core"].pop((x, y), None)
+        face(self.fx.frames["down_idle2"]["core"], [14, 17], top=9)  # 体全体を 1 画素上げた目
+        code, out = self.fx.run(main)
+        self.assertEqual(code, 0, out)
+
     def test_eyes_beside_tellable_colours_pass(self):
         code, out = self.fx.run(main)
         self.assertEqual(code, 0, out)

@@ -34,6 +34,8 @@ def hands(spec, direction: str) -> dict[str, set[tuple[int, int]]]:
             continue
         grid = parse(layer.part)
         key = layer.part.stem.split(f"_{direction}_")[0]
+        if key in out:  # 同じ名前の拳が 2 つあると後の方が前の方を上書きして、前の方を比べない
+            raise ComposeError(f"{layer.part.name}: 手の名前 {key} が同じコマに 2 つある（{key}_{direction}_<状態> を 1 つにする）")
         out[key] = {(x + layer.dx, y + layer.dy) for y, row in enumerate(grid.rows) for x, ch in enumerate(row)
                     if grid.charmap.get(ch) in spec.hand_colours}
     return out

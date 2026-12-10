@@ -103,6 +103,13 @@ class StillCheckTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("FAIL down_atk_hit: shield が base と違う（どのコマでも動かさない部品）", out)
 
+    def test_a_part_that_must_hold_still_cannot_vanish_from_a_walk(self):
+        # 歩きでは上半身と持ち物は base のまま。部品を消して役割も {} にすると、後続の比べから外れて通ってしまう（CodeRabbit PR 3）
+        del self.fx.frames["down_walk_a"]["sword"]
+        code, out = self.fx.run(main)
+        self.assertEqual(code, 1, out)
+        self.assertIn("FAIL down_walk_a: sword が無い", out)
+
     def test_attack_parts_that_are_not_fixed_may_move(self):
         self.fx.frames["down_atk_hit"]["shield"] = box(7, 17, 10, 22, "m")
         self.fx.checks["parts"]["shield"] = {}
