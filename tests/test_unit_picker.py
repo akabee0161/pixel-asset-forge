@@ -225,7 +225,7 @@ class WriteHtmlTest(unittest.TestCase):
     def test_page_embeds_the_data(self):
         ws = Workspace()
         try:
-            out = write_html(load_picker(ws.config(title="ガウ </script> の組み合わせ"), root=ws.root),
+            out = write_html(load_picker(ws.config(title="ロラン </script> の組み合わせ"), root=ws.root),
                              ws.root / "build" / "roran.html")
             text = out.read_text(encoding="utf-8")
             self.assertNotIn("__DATA__", text)

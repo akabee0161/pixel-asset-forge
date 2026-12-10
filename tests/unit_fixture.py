@@ -19,7 +19,7 @@ from compose import main as compose_main  # noqa: E402
 from test_compose import Workspace  # noqa: E402
 
 MAPS = {
-    "core": "o=contour b=skin_fair_base c=clothes_dark_base",
+    "core": "o=contour b=skin_fair_base c=clothes_bluegrey_base",
     "sword": "o=contour i=blade_hi k=weapon_shaft_base",
     "sword_hand": "o=contour a=skin_fair_hi",
     "shield": "o=contour m=shield_hi",

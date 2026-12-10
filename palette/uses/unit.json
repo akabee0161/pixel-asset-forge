@@ -138,5 +138,15 @@
     "swatch": "wood_shadow",
     "kind": "weapon",
     "note": "武器の柄・握り・鍔・弓の本体・矢柄（暗）"
+  },
+  "helmet_steel_base": {
+    "swatch": "steel_base",
+    "kind": "headgear",
+    "note": "鋼の兜（中）。サンプルの絵には兜が無く、tests/ の被り物の検査（head_cover_check・part_outline・eye_check）が使う"
+  },
+  "eyepatch": {
+    "swatch": "outline",
+    "kind": "ornament",
+    "note": "眼帯（目の部品 E5 の 2x2 の塊）。サンプルの絵には眼帯が無く、tests/test_eye_check.py が使う"
   }
 }

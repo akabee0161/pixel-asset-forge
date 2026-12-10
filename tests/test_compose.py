@@ -301,7 +301,7 @@ class GripAndHandTest(unittest.TestCase):
 
     def test_open_hand_pixels_finds_a_fist_touching_a_sleeve_or_nothing(self):
         part = self.ws.grid("open.txt", {(10, 10): "b", (11, 10): "b", (9, 10): "q", (10, 9): "o"},
-                            "o=contour b=skin_fair_base q=clothes_dark_base")
+                            "o=contour b=skin_fair_base q=clothes_bluegrey_base")
         self.assertEqual(open_hand_pixels(part, {"skin_fair_base"}), [(10, 10), (11, 10)])
 
     def test_closed_fist_passes(self):
