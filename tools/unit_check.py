@@ -33,6 +33,7 @@ from unit_scale import ScaleError, scale_for  # noqa: E402
 
 DIRECTIONS = ("down", "up", "left", "right")
 OUTLINE = "o"
+NOT_OUTLINE = "\x00"  # 輪郭でない文字 o（持ち物など）の置き換え先
 NEIGHBOURS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
@@ -49,7 +50,7 @@ def grid_rows(path: Path) -> list[str]:
         if colour == "contour":
             table[ord(ch)] = OUTLINE
         elif ch == OUTLINE:
-            table[ord(ch)] = "\x00"
+            table[ord(ch)] = NOT_OUTLINE
     return [row.translate(table) for row in grid.rows]
 
 
@@ -164,7 +165,8 @@ def main(argv: list[str] | None = None) -> int:
                     raise UnitCheckError(f"{args.core}: 芯 {path.name} が無い")
                 legs[name] = grid_rows(path)
             same_size(legs, args.core)
-        failures = check_legs(legs, set(args.items))
+        # grid_rows が輪郭でない文字 o を NOT_OUTLINE に替えるので、持ち物の o も同じ文字に替える
+        failures = check_legs(legs, {NOT_OUTLINE if c == OUTLINE else c for c in args.items})
         edges = new_edges(frames)
     except (GridError, UnitCheckError) as exc:
         print(f"error: {exc}", file=sys.stderr)

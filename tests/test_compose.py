@@ -105,6 +105,14 @@ class ComposeFrameTest(unittest.TestCase):
         with self.assertRaisesRegex(ComposeError, "short.txt.*行"):
             compose_frame(self.body, [(part, Layer(part.path, "front"))])
 
+    def test_a_body_with_fewer_rows_than_declared_is_an_error(self):
+        # 素体にも部品と同じ行数・行幅の検査をする。欠けた行を透明で補って黙って組まない（CodeRabbit PR 3）
+        lines = grid_text({(10, 10): "b"}, BODY_MAP).rstrip("\n").split("\n")
+        body = parse(self.ws.write("short_body.txt", "\n".join(lines[:-1]) + "\n"))
+        part = self.ws.grid("part.txt", {(1, 1): "h"}, PART_MAP)
+        with self.assertRaisesRegex(ComposeError, "short_body.txt.*行"):
+            compose_frame(body, [(part, Layer(part.path, "front"))])
+
     def test_a_part_with_a_short_row_is_an_error(self):
         text = grid_text({(1, 1): "h"}, PART_MAP)
         lines = text.rstrip("\n").split("\n")

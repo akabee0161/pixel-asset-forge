@@ -208,6 +208,22 @@ class MainTest(unittest.TestCase):
             code, out, err = self.run_main([tmp])
             self.assertEqual(code, 0, err)
 
+    def test_an_item_letter_o_that_is_not_the_outline_is_still_left_out_of_the_legs(self):
+        # q=contour・o=weapon_shaft_base で --items o のとき、持ち物 o を脚として数えない（CodeRabbit PR 3）
+        maps = "q=contour o=weapon_shaft_base b=skin_fair_base"
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+
+            def with_q(pixels):
+                return {p: ("q" if ch == "o" else ch) for p, ch in pixels.items()}
+
+            walk = with_q(body(12, 20, 19, 30))
+            walk[(25, 28)] = "o"  # 脚の外の持ち物
+            (d / "down_base.txt").write_text(grid_text(with_q(body(12, 20, 19, 30)), maps), encoding="utf-8")
+            (d / "down_walk_a.txt").write_text(grid_text(walk, maps), encoding="utf-8")
+            code, out, err = self.run_main([tmp, "--items", "o"])
+            self.assertEqual(code, 0, err)
+
     def test_core_without_the_core_file_exits_two(self):
         with tempfile.TemporaryDirectory() as tmp:
             unit, core = Path(tmp) / "unit", Path(tmp) / "core"

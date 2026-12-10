@@ -106,7 +106,7 @@ def _keys(data, allowed: set[str], where: str) -> None:
 def load_config(path: Path, root: Path = REPO_ROOT) -> tuple[str, dict[str, FrameSpec]]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         raise ComposeError(f"{path}: 読めない: {exc}") from None
     except json.JSONDecodeError as exc:
         raise ComposeError(f"{path}: JSON として読めない: {exc}") from None
@@ -174,6 +174,12 @@ def stack_order(layers: list[Layer]) -> list[int]:
     return order
 
 
+def _check_rows(grid: Grid) -> None:
+    """parse() は行数・行の幅を検査しない。欠けた行を透明として補って黙って組まない。"""
+    if len(grid.rows) != grid.height or any(len(row) != grid.width for row in grid.rows):
+        raise ComposeError(f"{grid.path.name}: 行数・行の幅が宣言（{grid.width}x{grid.height}）と合わない")
+
+
 def _compose(body: Grid, layers: list[tuple[Grid, Layer]]):
     """(rows, groups, labels)。部品ごとにずらした面を作り、手前から見て最初の透明でない文字を取る。"""
     charmap = dict(body.charmap)
@@ -182,14 +188,14 @@ def _compose(body: Grid, layers: list[tuple[Grid, Layer]]):
         -1: (body.path.name, {(x, y): ch for y, row in enumerate(body.rows) for x, ch in enumerate(row)
                               if ch != BACKGROUND})}
 
+    _check_rows(body)
     for i, (part, layer) in enumerate(layers):
         name = part.path.name
         if (part.width, part.height) != (body.width, body.height):
             raise ComposeError(
                 f"{name}: 大きさ {part.width}x{part.height} が素体 {body.width}x{body.height} と違う"
             )
-        if len(part.rows) != part.height or any(len(row) != part.width for row in part.rows):
-            raise ComposeError(f"{name}: 行数・行の幅が宣言（{part.width}x{part.height}）と合わない")
+        _check_rows(part)
         added = []
         for ch, colour in part.charmap.items():
             if ch not in charmap:

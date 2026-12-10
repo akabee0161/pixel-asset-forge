@@ -147,6 +147,13 @@ class LoadTest(unittest.TestCase):
         del self.fx.frames["up_walk_a"]["sword_hand"]
         self.assertConfigError("up_walk_a")
 
+    def test_a_compose_json_that_is_not_utf8_is_a_config_error(self):
+        # checks の JSON が正常でも、参照先の compose の JSON が UTF-8 でないと traceback だった（CodeRabbit PR 3）
+        path = self.fx.write(build=False)
+        (self.fx.root / "compose/t.json").write_bytes(b'{"unit": "\xff\xfe"}')
+        with self.assertRaises(UnitConfigError):
+            load_unit_config(path, self.fx.root)
+
     def test_a_config_that_is_not_utf8_is_a_config_error(self):
         path = self.fx.write(build=False)
         path.write_bytes(b'{"unit": "\xff\xfe"}')
