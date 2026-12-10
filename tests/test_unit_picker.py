@@ -296,6 +296,35 @@ class PartsAloneTest(unittest.TestCase):
         self.assertEqual(pixel(alone, "H1|down", 11, 10), "#4a5588")  # clothes_blue_base
         self.assertEqual(pixel(alone, "H1|down", 12, 10), "#4a5588")
 
+    def test_parts_alone_apply_z_like_the_finished_frame(self):
+        # 部品だけの絵も z（back は奥）を守る。指定順に上書きすると、奥の部品が手前に出る（CodeRabbit PR 3）
+        for d in DIRS:
+            self.ws.write(f"hood_{d}.txt", grid_text({(11, 10): "h"}, "h=clothes_blue_base"))
+            self.ws.write(f"ear_{d}.txt", grid_text({(11, 10): "o"}, "o=contour"))
+        config = self.ws.config(elements={
+            "head": {"label": "頭", "variants": {"H1": {"label": "頭巾と耳", "layers": [
+                {"part": "hood_{dir}.txt"}, {"part": "ear_{dir}.txt", "z": "back"}]}}},
+            "weapon": {"label": "短剣", "variants": {"D2": {"label": "なし", "layers": []}}}})
+        data = build_data(load_picker(config, root=self.ws.root))
+        alone = {"frames": data["parts"], "colours": data["colours"]}
+        self.assertEqual(pixel(alone, "H1|down", 11, 10), "#4a5588")  # 手前の頭巾
+
+    def test_digit_only_names_stop_because_the_page_would_reorder_them(self):
+        # JS のオブジェクトは数字だけのキーを数値順に並べるので、Python の記号と食い違う（CodeRabbit PR 3）
+        config = self.ws.config(elements={
+            "head": {"label": "頭", "variants": {"2": {"label": "b", "layers": []}, "1": {"label": "a", "layers": []}}},
+            "weapon": {"label": "剣", "variants": {"D1": {"label": "d", "layers": []}}}})
+        with self.assertRaisesRegex(PickerError, "数字だけ"):
+            load_picker(config, root=self.ws.root)
+
+    def test_two_combinations_with_the_same_code_stop_the_page(self):
+        # (A, B-C) と (A-B, C) はどちらも A-B-C になり、ページが別の選択に同じ画像と記号を出す（CodeRabbit PR 3）
+        config = self.ws.config(elements={
+            "head": {"label": "頭", "variants": {"A": {"label": "a", "layers": []}, "A-B": {"label": "ab", "layers": []}}},
+            "weapon": {"label": "剣", "variants": {"B-C": {"label": "bc", "layers": []}, "C": {"label": "c", "layers": []}}}})
+        with self.assertRaisesRegex(PickerError, "A-B-C"):
+            build_data(load_picker(config, root=self.ws.root))
+
     def test_two_parts_giving_one_letter_two_colours_stop_the_page(self):
         # 部品だけの絵は文字で重ねるので、同じ文字に別の色があると後の部品の色になる。
         # その前に組み合わせの組み立て（compose_frame）が止めることを固定しておく

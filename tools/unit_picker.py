@@ -40,7 +40,7 @@ import argparse
 import itertools
 import json
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from html import escape
 from pathlib import Path
 
@@ -166,6 +166,8 @@ def load_picker(path: Path, root: Path = REPO_ROOT) -> Picker:
     owner: dict[str, str] = {}
     for key, el in elements_data.items():
         where = f"elements の {key}"
+        if key.isdigit():  # ページの JS は数字だけのキーを数値順に並べ直すので、書いた順（記号の順）と食い違う
+            raise PickerError(f"{where}: 要素の名前を数字だけにできない（ページで並びが変わる）")
         _keys(el, ELEMENT_KEYS, where)
         variants_data = el.get("variants")
         if not isinstance(variants_data, dict) or not variants_data:
@@ -173,6 +175,8 @@ def load_picker(path: Path, root: Path = REPO_ROOT) -> Picker:
         variants = {}
         for vid, v in variants_data.items():
             vwhere = f"{where} の {vid}"
+            if vid.isdigit():
+                raise PickerError(f"{vwhere}: 案の記号を数字だけにできない（ページで並びが変わる）")
             if vid in owner:
                 raise PickerError(f"{vwhere}: 案の記号 {vid!r} が {owner[vid]} と重なる")
             owner[vid] = key
@@ -234,7 +238,14 @@ def combinations(picker: Picker) -> list[dict[str, str]]:
         total *= len(el.variants)
     if total > MAX_COMBINATIONS:
         raise PickerError(f"組み合わせが {total} 通りあり、{MAX_COMBINATIONS} を超える。案を絞ってから作る")
-    return [dict(zip(keys, ids)) for ids in itertools.product(*(el.variants for el in picker.elements.values()))]
+    picks = [dict(zip(keys, ids)) for ids in itertools.product(*(el.variants for el in picker.elements.values()))]
+    seen: dict[str, dict[str, str]] = {}
+    for pick in picks:  # 案の記号に - を含めると、別の組み合わせが同じ記号になり、画像が上書きされる
+        code = code_of(pick)
+        if code in seen:
+            raise PickerError(f"組み合わせ {seen[code]} と {pick} が同じ記号 {code} になる（案の記号に - を使わない）")
+        seen[code] = pick
+    return picks
 
 
 def code_of(pick: dict[str, str]) -> str:
@@ -301,24 +312,16 @@ def build_data(picker: Picker) -> dict:
             frames[f"{code_of(pick)}|{d}"] = enc.encode(rows, {ch: c for g in groups for ch, c in g})
         for el in picker.elements.values():
             for vid, variant in el.variants.items():
-                canvas = [[BACKGROUND] * body.width for _ in range(body.height)]
-                charmap: dict[str, str] = {}
-                for layer in variant.layers_by_dir[d]:
-                    part = grid(picker.path(layer.part, d))
-                    kept = keep_colours(layer.keep)
-                    below_charmap = dict(charmap)  # この層より前の層の文字の色（keep で下の色を見るため）
-                    charmap.update(part.charmap)
-                    for y, row in enumerate(part.rows):
-                        for x, ch in enumerate(row):
-                            if ch == BACKGROUND:
-                                continue
-                            below = canvas[y][x]
-                            # keep: 完成のコマと同じく、この層の輪郭は、すぐ下が keep の種類の色ならそちらを見せる
-                            if (kept and part.charmap[ch] == "contour" and below != BACKGROUND
-                                    and below_charmap.get(below) in kept):
-                                continue
-                            canvas[y][x] = ch
-                parts[f"{vid}|{d}"] = enc.encode(["".join(r) for r in canvas], charmap)
+                # 部品だけの絵も、完成のコマと同じ compose_frame で重ねる（z・keep が同じ規則になる）。素体は透明にする
+                blank = replace(body, rows=[BACKGROUND * body.width] * body.height, charmap={})
+                layers = [(grid(picker.path(layer.part, d)),
+                           Layer(picker.path(layer.part, d), layer.z_for(d), keep=layer.keep))
+                          for layer in variant.layers_by_dir[d]]
+                try:
+                    rows, groups = compose_frame(blank, layers)
+                except ComposeError as exc:
+                    raise PickerError(f"{vid} の {d}: {exc}") from None
+                parts[f"{vid}|{d}"] = enc.encode(rows, {ch: c for g in groups for ch, c in g})
         for name, template in picker.refs.items():
             ref = grid(picker.path(template, d))
             refs[f"{name}|{d}"] = enc.encode(ref.rows, ref.charmap)
