@@ -210,5 +210,9 @@
   "flame_deep": {
     "hex": "#cf5028",
     "note": "炎の橙の濃"
+  },
+  "steel_shadow": {
+    "hex": "#6b7380",
+    "note": "鋼・白銀の色（暗。stone_shadow と同じ色。刃・兜・盾・矢尻・弦・襟用。tile の石は stone_*。2026-12-06 に名前を付け替えた）"
   }
 }
