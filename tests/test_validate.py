@@ -75,6 +75,34 @@ class PaletteRulesTest(unittest.TestCase):
     def test_name_from_own_type_and_common_passes(self) -> None:
         self.assertEqual(self.rules("assets/tile/a.txt", ["contour", "lawn"], "tile"), [])
 
+    def test_weapon_part_with_headgear_colour_fails(self) -> None:
+        out = self.rules("assets/part/equip/sword/a.txt", ["contour", "blade_hi", "haft", "helm"])
+        self.assertEqual(len(out), 1)
+        self.assertIn("helm", out[0])
+
+    def test_weapon_part_with_shield_colour_fails(self) -> None:
+        self.assertEqual(len(self.rules("assets/part/equip/bow/a.txt", ["plate"])), 1)
+
+    def test_shield_part_with_blade_colour_fails(self) -> None:
+        out = self.rules("assets/part/equip/shield/a.txt", ["contour", "plate", "blade_hi"])
+        self.assertEqual(len(out), 1)
+        self.assertIn("blade_hi", out[0])
+
+    def test_shield_part_ok(self) -> None:
+        self.assertEqual(self.rules("assets/part/equip/shield/a.txt", ["contour", "plate"]), [])
+
+    def test_head_part_with_blade_colour_fails(self) -> None:
+        out = self.rules("assets/part/head/a.txt", ["contour", "helm", "blade_hi"])
+        self.assertEqual(len(out), 1)
+        self.assertIn("blade_hi", out[0])
+
+    def test_unit_base_with_shield_colour_fails(self) -> None:
+        self.assertEqual(len(self.rules("types/unit/base/a.txt", ["plate"])), 1)
+
+    def test_composed_unit_frame_may_use_weapon(self) -> None:
+        self.assertEqual(
+            self.rules("assets/unit/roran/a.txt", ["contour", "blade_hi", "haft", "plate", "helm"]), [])
+
     def test_unused_are_reported(self) -> None:
         uses, swatches = unused(self.pal, {"contour", "blade_hi"})
         self.assertEqual(uses, {"haft", "plate", "helm", "lawn"})
