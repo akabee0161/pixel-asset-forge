@@ -48,6 +48,7 @@
 .venv/bin/python tools/probe_colors.py a b    # 2色が区別できるか（描く前に使う）
 .venv/bin/python tools/render.py              # txt -> png（等倍と x8）
 .venv/bin/python tools/tilemap.py             # tile を 3x3 で並べる（継ぎ目の確認）
+.venv/bin/python tools/tilemap.py --unplaced  # どのレイアウトにも置かれていないタイル（あれば終了コード 1）
 .venv/bin/python tools/sheet.py sheets/roran.txt  # unit のシートとプレビューを出す
 .venv/bin/python tools/sets.py                # 16px の部品を組んで物を出す（build/sets/）
 .venv/bin/python tools/contact_sheet.py       # build/contact_sheet.png
@@ -56,7 +57,7 @@
 ```
 
 `tilemap.py --layout layouts/{example,field,castle_interior,objects}.txt` でマップを組む。
-新しいセットを作ったら、その全点を置いたレイアウトを `layouts/` に足すこと。
+新しいセットを作ったら、その全点を置いたレイアウトを `layouts/` に足すこと。`tilemap.py --unplaced` で確かめる。
 
 初回のみ（Python 3.14 を uv で。uv が無ければ先に[インストール手順](https://docs.astral.sh/uv/getting-started/installation/)どおりに入れる）: `uv python install 3.14 && uv venv --python 3.14 .venv && uv pip install --python .venv/bin/python -r requirements.txt`
 
@@ -94,7 +95,7 @@
 
 **変形は光源を一緒に動かす。** 陰影が変形軸について対称なものにしか使えない。
 川は使えるが、顔グラや城には使えない。`unit` にも使わない（`left` と `right` で装備の手前と奥が
-入れ替わる。`types/unit/SPEC.md`）。機械では検査していない。
+入れ替わる。`types/unit/SPEC.md`）。`unit` の派生は `validate.py` が落とす。顔グラや城は機械では検査していない。
 
 ## 新しい機械チェックを思いついたら、まず偽陽性を数える
 
