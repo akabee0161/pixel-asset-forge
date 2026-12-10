@@ -72,6 +72,15 @@ class TransitionTest(unittest.TestCase):
         self.assertIn(64, transition_positions(img, "x", 1))
 
 
+    def test_an_edge_to_a_pixel_the_colour_of_the_backdrop_is_still_found(self):
+        # 透明な黒の隣に、背景の灰色と同じ色の不透明な画素。載せた色だけで比べると一致して境界が消える
+        img = Image.new("RGBA", (128, 128), (0, 0, 0, 0))
+        for x in range(64, 128):
+            for y in range(128):
+                img.putpixel((x, y), (200, 200, 200, 255))
+        self.assertIn(64, transition_positions(img, "x", 1))
+
+
 class FaceDownShapeTest(unittest.TestCase):
     def test_a_wide_image_keeps_every_row(self):
         cells = [[RED, BLUE, RED], [BLUE, RED, BLUE]]  # 3升 × 2升

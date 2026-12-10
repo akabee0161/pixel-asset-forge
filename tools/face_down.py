@@ -35,7 +35,7 @@ def transition_positions(img: Image.Image, axis: str, count: int) -> list[int]:
             p = img.getpixel((a, b) if axis == "x" else (b, a))
             q = img.getpixel((a - 1, b) if axis == "x" else (b, a - 1))
             pc, qc = _on_backdrop(p), _on_backdrop(q)
-            if sum(abs(pc[i] - qc[i]) for i in range(3)) > EDGE_THRESHOLD:
+            if sum(abs(pc[i] - qc[i]) for i in range(3)) + abs(p[3] - q[3]) > EDGE_THRESHOLD:
                 hits[a] += 1
     return sorted(sorted(range(size), key=lambda i: -hits[i])[:count])
 
