@@ -123,8 +123,13 @@ def check_part_eyes(cfg: UnitConfig, colours) -> list[tuple[str, str]]:
     pal = palette.load()
     failures = []
     tops: dict[str, dict[str, int]] = {}  # 状態 → 向き → 目の上端の行（目がすべて隠れた向きは除く）
+    seen: dict[str, bool] = {}  # 向き → その向きのどこかのコマに目の画素があるか
+    empty: list[tuple[str, str]] = []  # 目の画素が無いコマ（名前, 向き）
     for name, frame in cfg.frames.items():
         eyes, covered = part_eyes(cfg, frame, pal)
+        seen[frame.direction] = seen.get(frame.direction, False) or bool(eyes)
+        if not eyes:
+            empty.append((name, frame.direction))
         if not eyes or covered == eyes:  # 目の無い向き・被り物に目がすべて隠れた向き（バイザーなど）
             continue
         if covered:
@@ -141,7 +146,10 @@ def check_part_eyes(cfg: UnitConfig, colours) -> list[tuple[str, str]]:
     rows = [("eyes", f"目の上端の行が向きでそろわない: {detail}"
                      + ("" if len(states) == len(tops) else f"（{' '.join(states)}）"))
             for detail, states in uneven.items()]
-    return rows + failures
+    # 目の無い向き（背面）は向きごと目が無い。同じ向きの他のコマに目があるのに、このコマだけ無いのは描き忘れ
+    missing = [(name, "同じ向きの他のコマには目があるが、このコマには目の画素が無い")
+               for name, direction in empty if seen[direction]]
+    return rows + failures + missing
 
 
 def check(cfg: UnitConfig) -> list[tuple[str, str]]:

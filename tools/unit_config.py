@@ -176,17 +176,25 @@ def _coord(value, size: int) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and 0 <= value < size
 
 
+def _mapped(grid: Grid) -> Grid:
+    """# map: に無い文字を使うグリッドは、読み込みで止める（確認の道具が色を引くときに KeyError で落ちる前に）。"""
+    undefined = sorted(grid.used_chars() - set(grid.charmap))
+    if undefined:
+        raise UnitConfigError(f"{grid.path.name}: 文字 {', '.join(repr(c) for c in undefined)} が # map: に無い")
+    return grid
+
+
 def build_frame(name: str, spec: FrameSpec) -> Frame:
     direction, _, state = name.partition("_")
     if direction not in DIRECTIONS or not state:
         raise UnitConfigError(f"{name}: コマの名前が <向き>_<状態> でない")
-    core = parse(spec.body)
+    core = _mapped(parse(spec.body))
     parts: dict[str, Part] = {}
     for layer in spec.layers:
         key = part_name(layer.part, direction)
         if key == CORE or key in parts:
             raise UnitConfigError(f"{name}: 部品の名前 {key} が2回ある（または CORE）")
-        parts[key] = Part(key, layer, parse(layer.part))
+        parts[key] = Part(key, layer, _mapped(parse(layer.part)))
     names = list(parts)
     order = [CORE if i < 0 else names[i] for i in stack_order(spec.layers)]
     return Frame(name, direction, state, core, parts, order)

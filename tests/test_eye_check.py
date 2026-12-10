@@ -161,6 +161,13 @@ class EyePartTest(unittest.TestCase):
         self.assertEqual(code, 0, out)
         self.assertIn("目: ok", out)
 
+    def test_a_frame_without_eyes_in_a_direction_that_has_eyes_fails(self):
+        # 同じ向きの他のコマには目があるのに、1 コマだけ目の部品が無いと、目なしとして通っていた（CodeRabbit PR 3）
+        del self.fx.frames["down_idle2"]["eye"]
+        code, out = self.fx.run(main)
+        self.assertEqual(code, 1, out)
+        self.assertIn("FAIL down_idle2: 同じ向きの他のコマには目があるが、このコマには目の画素が無い", out)
+
     def test_eye_part_neighbours_are_still_checked(self):
         self.fx.frames["down_base"]["core"][(13, 10)] = "o"
         code, out = self.fx.run(main)

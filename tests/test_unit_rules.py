@@ -170,6 +170,16 @@ class UnitRulesTest(unittest.TestCase):
         self.assertIn("ok   unit_check", out)
         self.assertIn("切れ目（down_walk_a、base から増えた分）: (3,4) (5,6)", out)
 
+    def test_body_check_looks_only_at_the_cores_that_compose_uses(self):
+        # compose が参照しない別の大きさの core_*.txt（下書き）が同じ置き場にあっても、自己チェックを止めない（CodeRabbit PR 3）
+        path = self.fx.write()
+        draft = self.fx.root / "assets/part/body/t/core_draft.txt"
+        rows = ["." * 48] * 48
+        draft.write_text("# type: unit\n# size: 48x48\n# light: upper-left\n# bg: transparent\n# map: o=contour\n"
+                         + "\n".join(rows) + "\n", encoding="utf-8")
+        code, out = self.run_written(path)
+        self.assertEqual(code, 0, out)
+
     def test_a_tool_stopping_on_bad_input_exits_2(self):
         with mock.patch.object(unit_rules, "run", lambda name, argv: (2, "error: 読めない\n")):
             code, out = self.fx.run(main)
@@ -264,11 +274,13 @@ class UnitRulesTest(unittest.TestCase):
 
     def test_body_check_gets_the_hanging_chars_and_skips_protrusion_for_every_body(self):
         # 「はみ出し」は D の敵の組み直しの後にやめた（2026-11-05。ISSUES.md の決まりどおり、男女どちらにも掛けない）
-        core = str(self.fx.root / "assets/part/body/t")
-        self.assertEqual(self.steps()["body_check"], [core, "--no-protrusion"])
+        steps = self.steps()  # 先に steps() がコマを書く
+        cores = sorted(str(p) for p in (self.fx.root / "assets/part/body/t").glob("core_*.txt"))
+        self.assertTrue(cores)
+        self.assertEqual(steps["body_check"], [*cores, "--no-protrusion"])
         self.fx.checks["head_chars"] = "c"
         self.fx.checks["body"] = "female"
-        self.assertEqual(self.steps()["body_check"], [core, "--hanging", "c", "--no-protrusion"])
+        self.assertEqual(self.steps()["body_check"], [*cores, "--hanging", "c", "--no-protrusion"])
 
     def test_unit_check_measures_the_legs_on_the_core(self):
         steps = self.steps()

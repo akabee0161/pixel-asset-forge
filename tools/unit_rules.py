@@ -68,7 +68,8 @@ def plan(cfg: UnitConfig, config: Path, root: Path,
     if len(cores) != 1:
         raise UnitConfigError(f"芯の部品の置き場が1つでない: {', '.join(sorted(map(str, cores)))}")
     core_dir = str(cores.pop())
-    body_check = [core_dir]
+    # compose が参照する芯だけを渡す（同じ置き場の下書きや別の大きさのファイルで止めない）
+    body_check = sorted({str(frame.core.path) for frame in cfg.frames.values()})
     if cfg.head_chars:
         body_check += ["--hanging", "".join(sorted(cfg.head_chars))]
     if cfg.body not in PROTRUSION_BODIES:

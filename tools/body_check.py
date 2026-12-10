@@ -181,7 +181,8 @@ def _band(text: str) -> tuple[int, int]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("target", type=Path, help="core_<向き>_<名前>.txt か、それらのあるディレクトリ")
+    parser.add_argument("target", type=Path, nargs="+",
+                        help="core_<向き>_<名前>.txt（複数可）か、それらのあるディレクトリ")
     for name, label in BAND_LABEL.items():
         small, large = scale_for(32).bands[name], scale_for(48).bands[name]
         parser.add_argument(f"--{name}", type=_band, default=None,
@@ -191,16 +192,19 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     bands = {name: getattr(args, name) for name in BAND_LABEL}
 
-    if args.target.is_dir():
-        paths = sorted(args.target.glob("core_*.txt"))
-        if not paths:
-            print(f"error: {args.target} に core_*.txt が無い", file=sys.stderr)
+    paths: list[Path] = []
+    for target in args.target:
+        if target.is_dir():
+            found = sorted(target.glob("core_*.txt"))
+            if not found:
+                print(f"error: {target} に core_*.txt が無い", file=sys.stderr)
+                return 2
+            paths += found
+        elif target.is_file():
+            paths.append(target)
+        else:
+            print(f"error: 見つからない: {target}", file=sys.stderr)
             return 2
-    elif args.target.is_file():
-        paths = [args.target]
-    else:
-        print(f"error: 見つからない: {args.target}", file=sys.stderr)
-        return 2
 
     try:  # コマごとに既定の行の範囲を選ぶので、正方形でないコマと 32px・48px の混ざりを先に止める
         sizes = {path: (grid.width, grid.height) for path in paths for grid in [parse(path)]}
@@ -213,7 +217,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
     if len(set(sizes.values())) > 1:
         found = ", ".join(f"{w}x{h}" for w, h in sorted(set(sizes.values())))
-        print(f"error: {args.target}: 芯の大きさがそろっていない（{found}）", file=sys.stderr)
+        print(f"error: {' '.join(map(str, args.target))}: 芯の大きさがそろっていない（{found}）", file=sys.stderr)
         return 2
 
     bad = 0

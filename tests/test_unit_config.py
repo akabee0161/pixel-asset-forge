@@ -137,6 +137,11 @@ class LoadTest(unittest.TestCase):
         del self.fx.checks["eyes"]["up"]
         self.assertConfigError("eyes.up が無い")
 
+    def test_a_character_without_a_map_entry_stops_at_load(self):
+        # # map: に無い文字は、単独で走らせる道具が KeyError で落ちる前に、読み込みで止める（CodeRabbit PR 3）
+        self.fx.frames["down_idle2"]["core"][(5, 5)] = "z"
+        self.assertConfigError("文字 'z'")
+
     def test_a_fist_layer_missing_from_a_frame_stops(self):
         # 見えない向きにも両手の拳の層を置く決まり（types/unit/SPEC.md）。空の部品でよいが、層は要る（CodeRabbit PR 3）
         del self.fx.frames["up_walk_a"]["sword_hand"]
