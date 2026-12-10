@@ -97,6 +97,22 @@ class ComposeFrameTest(unittest.TestCase):
         with self.assertRaisesRegex(ComposeError, "16x16"):
             compose_frame(self.body, [(part, Layer(part.path, "front"))])
 
+    def test_a_part_with_fewer_rows_than_declared_is_an_error(self):
+        # parse() は行数・列数を検査しない。欠けた行を透明として補って黙って組まない（CodeRabbit PR 3）
+        text = grid_text({(1, 1): "h"}, PART_MAP)
+        lines = text.rstrip("\n").split("\n")
+        part = parse(self.ws.write("short.txt", "\n".join(lines[:-1]) + "\n"))  # 31 行
+        with self.assertRaisesRegex(ComposeError, "short.txt.*行"):
+            compose_frame(self.body, [(part, Layer(part.path, "front"))])
+
+    def test_a_part_with_a_short_row_is_an_error(self):
+        text = grid_text({(1, 1): "h"}, PART_MAP)
+        lines = text.rstrip("\n").split("\n")
+        lines[-1] = lines[-1][:-1]
+        part = parse(self.ws.write("narrow.txt", "\n".join(lines) + "\n"))
+        with self.assertRaisesRegex(ComposeError, "narrow.txt.*行"):
+            compose_frame(self.body, [(part, Layer(part.path, "front"))])
+
     def test_map_groups_keep_only_used_letters_in_source_order(self):
         part = self.ws.grid("part.txt", {(20, 20): "h"}, "o=contour h=tree_leaf_base u=fletching")
         _, groups = compose_frame(self.body, [(part, Layer(part.path, "front"))])

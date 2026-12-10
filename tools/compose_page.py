@@ -33,6 +33,9 @@ Pixels = dict[tuple[int, int], str]
 
 
 def _pixels(grid: Grid, dx: int = 0, dy: int = 0) -> Pixels:
+    undefined = sorted(grid.used_chars() - set(grid.charmap))
+    if undefined:  # 辞書参照の KeyError にせず、入力の誤りとして止める
+        raise GridError(f"{grid.path.name}: 文字 {', '.join(repr(c) for c in undefined)} が # map: に無い")
     return {(x + dx, y + dy): grid.charmap[ch] for y, row in enumerate(grid.rows) for x, ch in enumerate(row)
             if ch != BACKGROUND}
 
@@ -76,7 +79,13 @@ def analyse_frame(spec, against: Path, name: str) -> dict:
         items.append({"file": file, "pixels": pixels, "hidden": hidden, "open": sorted(open_px), "hand": hand})
 
     path = against / f"{name}.txt"
-    current = _pixels(parse(path)) if path.is_file() else None
+    current = None
+    if path.is_file():
+        against_grid = parse(path)
+        if (against_grid.width, against_grid.height) != (body.width, body.height):
+            raise ComposeError(f"{path.name}: 大きさ {against_grid.width}x{against_grid.height} が素体 "
+                               f"{body.width}x{body.height} と違う")
+        current = _pixels(against_grid)
     diff = sorted(p for p in set(composed) | set(current) if composed.get(p) != current.get(p)) \
         if current is not None else []
     return {"name": name, "size": (body.width, body.height), "items": items, "composed": composed,

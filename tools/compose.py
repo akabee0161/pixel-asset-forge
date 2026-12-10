@@ -188,6 +188,8 @@ def _compose(body: Grid, layers: list[tuple[Grid, Layer]]):
             raise ComposeError(
                 f"{name}: 大きさ {part.width}x{part.height} が素体 {body.width}x{body.height} と違う"
             )
+        if len(part.rows) != part.height or any(len(row) != part.width for row in part.rows):
+            raise ComposeError(f"{name}: 行数・行の幅が宣言（{part.width}x{part.height}）と合わない")
         added = []
         for ch, colour in part.charmap.items():
             if ch not in charmap:
@@ -254,7 +256,7 @@ def open_hand_pixels(part: Grid, hand_colours: set[str] | frozenset[str]) -> lis
     """拳の部品で、手の色の画素のうち、上下左右の隣が手の色・outline 以外（透明・袖など）か、コマの外であるもの
     （部品の座標。ずらす前）。拳は四方とも輪郭で囲う（2026-10-10 依頼者と決めた）。"""
     def colour(x: int, y: int) -> str | None:
-        if not (0 <= x < part.width and 0 <= y < part.height):
+        if not (0 <= y < len(part.rows) and 0 <= x < len(part.rows[y])):  # parse() は行数・幅を検査しない
             return None
         return part.charmap.get(part.rows[y][x])
 

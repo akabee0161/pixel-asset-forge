@@ -63,6 +63,20 @@ class ComposePageTest(unittest.TestCase):
         # 素体（奥の部品 a の下）と a が、b に隠れる。ラベルがファイル名だけだと a は数えられず 1 件になる
         self.assertEqual(self.out.read_text(encoding="utf-8").count("隠れている画素 1"), 2)
 
+    def test_a_current_frame_of_another_size_is_an_input_error(self):
+        # 比べる絵が 48px で素体が 32px だと、画素を 32px の画像へ描くところで IndexError になった（CodeRabbit PR 3）
+        self.ws.write("against/down_base.txt", grid_text({(40, 10): "b"}, "b=skin_fair_base", size=48))
+        path = self.config({"part": str(self.ws.root / "part.txt"), "z": "back"})
+        code, _ = self.run_main(path)
+        self.assertEqual(code, 2)
+
+    def test_a_current_frame_with_an_unmapped_character_is_an_input_error(self):
+        text = grid_text({(10, 10): "b"}, "b=skin_fair_base").replace("b=skin_fair_base", "x=skin_fair_base")
+        self.ws.write("against/down_base.txt", text)
+        path = self.config({"part": str(self.ws.root / "part.txt"), "z": "back"})
+        code, _ = self.run_main(path)
+        self.assertEqual(code, 2)
+
     def test_open_hand_part_still_makes_the_page(self):
         part = self.ws.write("open.txt", grid_text({(10, 12): "b"}, BODY_MAP))
         path = self.config({"part": str(part), "z": "front", "hand": True})
