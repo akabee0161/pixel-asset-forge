@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """スマホで見るための確認の画像（PNG）を作る（2026-10-16）。
 
-依頼者はスマホで見るので、HTML のページ（compose_page.py・anim_compare.py）の代わりに使う。
+依頼者はスマホで見るので、HTML のページ（compose_page.py など）の代わりに使う。
 
     tools/phone_sheet.py order compose/roran.json build/phone [--dirs down,up] [--states base,idle2] [--against DIR]
     tools/phone_sheet.py diff assets/unit/roran build/gau_cand down build/phone/gau_down_diff.png [--states ...]

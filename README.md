@@ -257,6 +257,26 @@ cat sheets/roran.txt
 - 速さの既定は idle 4fps・walk 8fps・attack 6fps。ゲームで違うときは `--fps 状態=fps` で指定する（ゲームの JSON は読まない）
 - `present.py` は案のグリッドを並べた 1 枚の画像、`face_down.py` は拡大された顔の絵を元の画素に戻す
 
+#### 部品で組む流れ
+
+髪・被り物・武器などを素体抜きの部品として描き、重ねてコマにする。順番は 素体（`types/unit/base/`）→ 部品（`assets/part/<種類>/<名前>/`）→ `compose.py` → 確認の道具 → `sheet.py` で、サンプルのロランがこの形で組んである。
+決まりは `types/unit/SPEC.md` の「部品で組む規約」「描く手順」。
+
+```sh
+.venv/bin/python tools/compose.py compose/roran.json --frames down_base --out /tmp/cand   # 案を作業フォルダへ
+.venv/bin/python tools/compose.py compose/roran.json --check                              # assets/unit/roran/ と同じかを確かめる（全24コマ）
+.venv/bin/python tools/unit_rules.py checks/roran.json                                    # 確認をまとめて走らせる
+.venv/bin/python tools/compose_page.py compose/roran.json build/roran_parts.html --dirs down   # 部品を奥→手前に並べた確認ページ
+.venv/bin/python tools/unit_picker.py PICKER.json --out build/picker/roran.html           # 部品の案の組み合わせを選ぶページ
+```
+
+- 組み立て方は `compose/<ユニット>.json`（`assets/` の下に置くと `validate.py` がグリッドとして読んで落ちる）。部品ごとに `front`（上に描く）か `back`（透明な画素にだけ描く。体に隠れる）を選び、`dx`・`dy` でずらす。`front` は積んだ時点の一番手前へ、`back` は一番奥へ入る（`back` は体に近いものから先に書く）。拳の部品には `hand: true` を付けると、四方を輪郭で閉じているかを `--check` が確かめる
+- 組み立てた後に手で直したコマは組み立て結果と違うので、`compose.py` は上書きせずに止まる（`--force` を付けたときだけ上書きする）
+- `compose.py --check` は、ロランの全コマが部品から再現できるかを確かめる。ほかのユニットを足したら、その設定にも同じ確認を足す
+- `tools/unit_rules.py` は `checks/<ユニット>.json`（素体の型・芯に描いた髪とかぶり物の文字・承認された重なり順・部品の役割・目の位置・例外。形は `tools/unit_config.py` の docstring）を読み、`validate.py`・`compose.py --check`・`body_check.py`・`hand_mirror.py`・`unit_check.py`・`weapon_check.py` と、方針の確認（重なり順・切っ先の高さ・動かない所と盾・背丈・刃と鏃の先端・部品の文字・目・部品が閉じている・拳の大きさと握り・left と right の武器の位置・髪と被り物の重なり・体の奥の拳の色・拳が柄の真ん中か）を順に走らせ、確認ごとに1行「ok／NG」を出す。例外に書いていない失敗が1つでもあれば終了コード 1、設定の誤りは 2。例外は基本的に作らず、道具は常に正しいものとして、落ちたら絵を直す。確認は `tools/order_check.py checks/roran.json` のように単独でも走らせられる
+- 武器の持ち方・脚の中心・刃の先端などの寸法は、コマの大きさ（32px と 48px）から `tools/unit_scale.py` の表で引く
+- 重なり順だけを変えた設定の写しは `tools/reorder.py`、スマホで見る PNG は `tools/phone_sheet.py`
+
 ### 2.8 物のセット（16px の部品を組む）
 
 ```sh
