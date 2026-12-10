@@ -60,8 +60,8 @@ cat assets/item/chest.txt
 # size: 16x16
 # light: upper-left
 # bg: transparent
-# map: o=outline h=wood_hi w=wood_base s=wood_shadow
-# map: d=wood_dark l=metal_hi n=metal_base v=metal_shadow
+# map: o=contour h=chest_wood_hi w=chest_wood_base s=chest_wood_shadow
+# map: d=chest_wood_dark l=chest_metal_hi n=chest_metal_base v=chest_metal_shadow
 ................
 ....oooooooo....
 ...ohhhhhwwwo...
@@ -77,19 +77,36 @@ cat assets/item/chest.txt
 | `# size: 16x16` | 幅×高さ。この後に16文字×16行が続く約束 |
 | `# light: upper-left` | 光源の向き。**ツールは使わない。描き手への約束**で、明るい色を左上に置く |
 | `# bg: transparent` | `.` の塗り方。`transparent` / `#rrggbb` / `gradient:#rrggbb->#rrggbb` |
-| `# map: o=outline ...` | **文字 → 色名**の対応。複数行に分けてよい |
+| `# map: o=contour ...` | **文字 → 用途の色の名前**の対応。複数行に分けてよい |
 
 コロンを含まない `#` 行はコメントになる。コロンを含む行は正しいヘッダでなければエラーになる
 （`# 説明: ...` のようなコメントは書けない）。
 
-**色は2段階で決まる。**
+**色は3段階で決まる。**
 
 ```
-グリッドの文字 'h'  →  map で色名 "wood_hi"  →  palette/master.json で "#c08b52"
+グリッドの文字 'h'  →  map で用途の色 "chest_wood_hi"
+                    →  palette/uses/item.json で 色見本 "wood_hi"・種類 "object"
+                    →  palette/swatches.json で "#c08b52"
 ```
 
-ファイルに RGB を直接書かないので、`palette/master.json` を直せばその色を使う全アセットが変わる。
-色を増やしたいときは `master.json` に足す（[2.6](#26-色を検査する) の手順で測ってから）。
+パレットは `palette/` の3種類のファイルでできている。
+
+| ファイル | 持つもの |
+|---|---|
+| `swatches.json` | 色見本。色の値（`#rrggbb`）と説明だけ。値を持つのはここだけ |
+| `kinds.json` | 種類の一覧と説明（輪郭・肌・髪・被り物・装飾品・刃・武器・盾・地形など）。道具が種類で物を見分ける |
+| `uses/common.json` `unit.json` `tile.json` `face.json` `item.json` | 用途の色。絵の `map` に書く名前で、色見本の名前・種類・説明を持つ。型ごとに1つで、その型のアセットが共有する。`common.json` は全部の型が使う輪郭（`contour`） |
+
+絵の `map` の右側には**用途の色**を書く。同じ色見本でも用途が違えば別の項目にする
+（宝箱の木 `chest_wood_hi` と家の木 `building_wood_hi` は、どちらも色見本 `wood_hi` だが別の項目）。
+確認の道具は色の名前から物を推測せず、種類（`kinds.json`）を読んで見分ける。
+
+ファイルに RGB を直接書かないので、`swatches.json` の値を直せばその色を使う全アセットが変わる。
+色見本を増やしたいときは `swatches.json` に足す（[2.6](#26-色を検査する) の手順で測ってから）。
+用途の色を足すときは、種類と説明を必ず書く。
+古い色の名前で書かれたグリッドを用途の色へ移すには `tools/palette_migrate.py` を使う
+（名前の対応表で `map` の名前を書き換える。対応表の形は `tools/palette_migrate.py` の冒頭に書いてある）。
 
 **グリッド本体**は、そのまま絵として読める。`h`（明るい木）が左、`s`（影の木）が右に寄っているのは
 左上から光が当たっているからで、両端の `n` の縦列が金具の帯である。
@@ -108,7 +125,7 @@ ok   assets/item/chest.txt  16x16  8 colours
 
 - 行数と各行の長さが `size` と一致するか
 - グリッドの文字がすべて `map` で色名に割り当てられているか
-- `map` の色名が `palette/master.json` にあるか
+- `map` の名前が、その型で使える用途の色（`palette/uses/<型>.json` と `common.json`）にあるか
 - `# max_colors: N` を書いた場合、使用色数がそれ以下か
 
 **絵として正しいかは判定しない。** 目視の前に、数え間違いのような安い誤りを落とすための関門である。
@@ -200,7 +217,7 @@ tile の目視は次の3通りで行う。**どれも機械チェックが無い
 
 1つ目は `grass_base` と `HARD`（ΔE 5.9、ほぼ同じ色）になり、2つ目は3つとも `OK` になる。
 木の葉の色を決めたときの実例で、地面の緑をそのまま木に使うと地面に沈むことが描く前に分かった。
-候補は `master.json` に足さなくても `#rrggbb` のまま測れる。
+候補は `swatches.json` に足さなくても `#rrggbb` のまま測れる。
 
 計算で分かるのは「2色が見分けられるか」だけで、色が合っているか・絵柄に合うかは判断できない。
 実測では、目視で見つかった欠陥11件のうち `check_colors.py` が拾えたものは0件である。
@@ -266,7 +283,7 @@ forge をゲームリポジトリへコピーして使うときは、ゲーム�
 ### まとめ
 
 ```
-palette/master.json（色名 → RGB）
+palette/uses/<型>.json（用途の色 → 色見本・種類）→ palette/swatches.json（色見本 → RGB）
         ↓ 参照
 assets/**/*.txt（文字グリッド。# from: なら反転・回転で派生）
         ↓
@@ -291,7 +308,9 @@ probe_colors.py ──── 描く前に色の候補を測る
 README.md                  この手引き（人間向け）
 CLAUDE.md                  Claude が守る作業規約（AI 向け）
 ISSUES.md                  見つかっていて直していない課題
-palette/master.json        色名 -> RGB。色は必ずここ経由で参照する
+palette/swatches.json      色見本 -> RGB（値を持つのはここだけ）
+palette/kinds.json         種類の一覧と説明（道具が種類で物を見分ける）
+palette/uses/<型>.json     用途の色 -> 色見本・種類・説明。絵の map はここの名前を書く（common.json は全型の輪郭）
 types/<type>/SPEC.md       型ごとの機械的な規約（寸法・構成・並び方）
 types/<type>/reference/    合格済みのお手本。絵柄はここで揃える（`unit` は `assets/unit/roran/` が手本）
 types/unit/base/           unit の素体（4方向）。新しい unit を複製して作る土台
@@ -357,7 +376,7 @@ unit 型で、敵の兵士を1体。ロランと同じ規約・同じシート�
 依頼すると、Claude はおおむね次の順で進める（`CLAUDE.md` に書いてある手順）。
 
 1. `types/<type>/SPEC.md` と `reference/` を読む（`unit` は `assets/unit/roran/` と `types/unit/base/`）
-2. 新しい色が要るなら、`probe_colors.py` で隣り合う色と測ってから `master.json` に足す
+2. 新しい色見本が要るなら、`probe_colors.py` で隣り合う色と測ってから `swatches.json` に足す。用途の色は `palette/uses/<型>.json` に種類と説明を書いて足す
 3. `assets/<type>/<name>.txt` を書く
 4. `validate.py` → `render.py` → `_x8.png` を自分で目視して直す
 5. 型ごとの追加確認

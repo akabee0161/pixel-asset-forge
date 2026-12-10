@@ -1,0 +1,37 @@
+{
+  "chest_wood_hi": {
+    "swatch": "wood_hi",
+    "kind": "object",
+    "note": "宝箱の木（明）"
+  },
+  "chest_wood_base": {
+    "swatch": "wood_base",
+    "kind": "object",
+    "note": "宝箱の木（中）"
+  },
+  "chest_metal_base": {
+    "swatch": "gold_base",
+    "kind": "object",
+    "note": "宝箱の金具（中）"
+  },
+  "chest_wood_shadow": {
+    "swatch": "wood_shadow",
+    "kind": "object",
+    "note": "宝箱の木（暗）"
+  },
+  "chest_wood_dark": {
+    "swatch": "wood_dark",
+    "kind": "object",
+    "note": "宝箱の木（最暗）"
+  },
+  "chest_metal_shadow": {
+    "swatch": "gold_shadow",
+    "kind": "object",
+    "note": "宝箱の金具（暗）"
+  },
+  "chest_metal_hi": {
+    "swatch": "gold_hi",
+    "kind": "object",
+    "note": "宝箱の金具（明）"
+  }
+}

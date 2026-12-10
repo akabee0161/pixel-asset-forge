@@ -2,12 +2,12 @@
 # size: 32x32
 # light: upper-left
 # bg: transparent
-# map: o=outline a=skin_hi b=skin_base c=skin_shadow
-# map: e=hair_hi f=hair_base g=hair_shadow h=hair_dark
-# map: p=cloth_hi q=cloth_base r=cloth_shadow
-# map: m=metal_hi n=metal_base s=metal_shadow
-# map: i=stone_hi j=stone_base k=stone_shadow
-# map: w=wood_base x=wood_shadow
+# map: o=contour a=skin_fair_hi b=skin_fair_base c=skin_fair_shadow
+# map: e=hair_blue_hi f=hair_blue_base g=hair_blue_shadow h=hair_blue_dark
+# map: p=clothes_blue_hi q=clothes_blue_base r=clothes_blue_shadow
+# map: m=shield_hi n=shield_base s=shield_shadow
+# map: i=blade_hi j=blade_base
+# map: w=belt_strap x=legwear_brown
 ......................oo........
 .....................oijo.......
 .....................oijo.......
