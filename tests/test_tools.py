@@ -400,8 +400,6 @@ class UnitMirrorTest(unittest.TestCase):
         (self.dir / "right_base.txt").write_text(UNIT.replace("type: unit", "type: tile"), encoding="utf-8")
         self.assertEqual(self.errors("# from: right_base.txt\n# transform: mirror_x\n"), [])
 
-
-
 class UsePaletteTest(unittest.TestCase):
     def test_use_palette_loads(self):
         palette = load_palette()

@@ -310,6 +310,7 @@ render.py ────────── 1枚ずつ PNG（等倍 + x8）      �
 tilemap.py ───────── タイルを並べる                 検証用
 sheet.py ──────────── unit をシートに組む           ゲームに渡す成果物
 sheet_gif.py ──────── unit の動きを GIF にする       目視用
+item_check.py ─────── 長い持ち物の形が左右対称か     item の確認
 sets.py ───────────── 部品を組んで物にする         ゲームに渡す成果物
 export.py ─────────── 対応表どおりにゲームへ書き出す  ゲームにコピーしたとき
 contact_sheet.py ─── 全点の一覧                     型をまたいだ比較
@@ -347,7 +348,7 @@ seed/face32.py             リポジトリ化前の原型。もう使ってい�
 | 型 | 点数 | 寸法 | 規約 |
 |---|---|---|---|
 | `face`（顔グラ） | reference 1点（`knight`） | 32x32 | [`types/face/SPEC.md`](types/face/SPEC.md) |
-| `item`（小物） | 1点（`chest`） | 16x16 | まだ無い |
+| `item`（小物） | 3点（`chest`・`sword`・`bow`） | 16x16 | [`types/item/SPEC.md`](types/item/SPEC.md) |
 | `tile`（マップ） | 77点（草原57・城内20）。うち12点は物のセット3つ（村・岩・木）の部品 | 16x16（セットは 32x32） | [`types/tile/SPEC.md`](types/tile/SPEC.md) |
 | `unit`（マップ上のキャラ） | 1体24コマ（ロラン）＋素体4方向 | 32x32 | [`types/unit/SPEC.md`](types/unit/SPEC.md) |
 

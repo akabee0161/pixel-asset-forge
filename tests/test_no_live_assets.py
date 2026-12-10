@@ -9,7 +9,7 @@ tests/ の他のテストを1件ずつ走らせ、その間に開かれたファ
 わざと出荷物の構造を確かめるテストは ALLOWED に、理由と日付と一緒に挙げる。
 
 見えないもの（2026-12-09 の時点で、どれにも当たるテストは無い）:
-- モジュールを読み込むときに開くファイル（discover の読み込みは見張りの前に終わる。例 2026-11-05 に消した gen/enemy/mkparts.py は読み込み時に types/ を読んでいた）
+- モジュールを読み込むときに開くファイル（discover の読み込みは見張りの前に終わる。例 character-tactics の写しで 2026-11-05 に消した gen/enemy/mkparts.py は読み込み時に types/ を読んでいた）
 - setUpClass・setUpModule の中で開くファイル（1件ずつ走らせるので呼ばれない。そのテストは失敗し、失敗はここでは見ない）
 - サブプロセスが開くファイル
 """
@@ -30,7 +30,7 @@ ASSETS = REPO_ROOT / "assets"
 
 ALLOWED: dict[str, str] = {
     "test_tools.RiverDerivationTest.test_the_derived_bends_carry_no_rows_of_their_own":
-        "出荷する川の曲がりが、行を持たない派生の宣言であることを確かめる。絵を描き直しても落ちない（2026-12-09、ISSUES の行のとおり残す）",
+        "出荷する川の曲がりが、行を持たない派生の宣言であることを確かめる。絵を描き直しても落ちない（2026-12-09。出荷物の宣言そのものを見るので ALLOWED に残す）",
 }
 
 
