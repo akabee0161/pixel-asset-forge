@@ -197,6 +197,55 @@ class MainTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("a.txt", out)
 
+    def run_with_child(self, child_text: str, pixels: list[dict]) -> tuple[int, str]:
+        child = self.root / "child.txt"
+        child.write_text(child_text, encoding="utf-8")
+        mapping = self.root / "m.json"
+        mapping.write_text(json.dumps({"rules": self.ALL, "pixels": pixels}), encoding="utf-8")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = main([str(mapping), "--write", str(self.grid), str(child)])
+        return code, out.getvalue()
+
+    def override(self) -> list[dict]:
+        return [{"file": self.grid.resolve().as_posix(), "points": [[1, 0]], "to": "hair_x"}]
+
+    def test_derived_file_with_its_own_map_of_an_overridden_source_exits_1(self) -> None:
+        child = "# from: a.txt\n# transform: mirror_x\n# map: o=outline\n"
+        code, out = self.run_with_child(child, self.override())
+        self.assertEqual(code, 1)
+        self.assertIn("child.txt", out)
+        self.assertEqual(self.grid.read_text(encoding="utf-8"), self.src)  # nothing is written
+
+    def test_derived_file_without_its_own_map_of_an_overridden_source_is_fine(self) -> None:
+        code, _ = self.run_with_child("# from: a.txt\n# transform: mirror_x\n", self.override())
+        self.assertEqual(code, 0)
+
+    def test_derived_file_with_its_own_map_of_a_source_without_overrides_is_fine(self) -> None:
+        child = "# from: a.txt\n# transform: mirror_x\n# map: o=outline\n"
+        code, _ = self.run_with_child(child, [])
+        self.assertEqual(code, 0)
+
+    def write_mapping(self, rules: list[dict], pixels: list[dict]) -> Path:
+        mapping = self.root / "bad.json"
+        mapping.write_text(json.dumps({"rules": rules, "pixels": pixels}), encoding="utf-8")
+        return mapping
+
+    def test_a_rule_to_that_is_not_a_colour_name_is_refused_before_writing(self) -> None:
+        for bad in ("bad name", "", "a=b"):
+            with self.subTest(to=bad):
+                mapping = self.write_mapping([{"glob": "*", "from": "outline", "to": bad}], [])
+                with self.assertRaises(SystemExit) as caught:
+                    main([str(mapping), "--write", str(self.grid)])
+                self.assertIn("rules[0]", str(caught.exception))
+                self.assertEqual(self.grid.read_text(encoding="utf-8"), self.src)
+
+    def test_a_pixels_to_that_is_not_a_colour_name_is_refused(self) -> None:
+        pixels = [{"file": "x.txt", "points": [[0, 0]], "to": "bad name"}]
+        with self.assertRaises(SystemExit) as caught:
+            main([str(self.write_mapping(self.ALL, pixels)), str(self.grid)])
+        self.assertIn("pixels[0]", str(caught.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

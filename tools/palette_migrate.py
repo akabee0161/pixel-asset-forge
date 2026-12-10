@@ -25,6 +25,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import json
+import posixpath
 import re
 import string
 import sys
@@ -39,6 +40,7 @@ from validate import collect, default_targets  # noqa: E402
 PAIRS_PER_LINE = 4
 NEW_CHARS = string.ascii_lowercase + string.ascii_uppercase + string.digits
 MAP_LINE_RE = re.compile(r"^(#\s*map\s*:\s*)(.*?)\s*$")
+USE_NAME_RE = re.compile(r"^[A-Za-z0-9_]+$")  # the right-hand side of a ``map`` entry (gridfile.MAP_ENTRY_RE)
 
 
 class MigrateError(Exception):
@@ -200,6 +202,40 @@ def migrate(path: str, text: str, rules: list[dict], pixels: list[dict],
     return Result("".join(out), renamed, matched)
 
 
+def unsafe_derived(texts: dict[str, str], override_files: set[str]) -> dict[str, str]:
+    """Derived files that have their own ``map`` and descend from a file with pixel overrides.
+
+    A pixel override adds a character to the source's ``map`` only. A derived file's own ``map``
+    is kept as it is, so the derived rows would use a character its ``map`` does not define.
+    ``texts`` is ``path -> text`` (paths relative to the forge root, with ``/``). Returns
+    ``path -> the overridden ancestor``. A derived file without its own ``map`` inherits the
+    source's, so it is not listed.
+    """
+    parent: dict[str, str] = {}
+    own_map: set[str] = set()
+    for rel, text in texts.items():
+        for line in text.splitlines():
+            header = HEADER_RE.match(line.rstrip()) if line.startswith("#") else None
+            if not header:
+                continue
+            if header.group(1) == "from":
+                parent[rel] = posixpath.normpath(posixpath.join(posixpath.dirname(rel), header.group(2).strip()))
+            elif header.group(1) == "map":
+                own_map.add(rel)
+    bad: dict[str, str] = {}
+    for rel in sorted(own_map & parent.keys()):
+        seen, cur = {rel}, parent[rel]
+        while cur not in seen:
+            if cur in override_files:
+                bad[rel] = cur
+                break
+            seen.add(cur)
+            if cur not in parent:
+                break
+            cur = parent[cur]
+    return bad
+
+
 def migrate_text(path: str, text: str, rules: list[dict], pixels: list[dict]) -> str:
     return migrate(path, text, rules, pixels).text
 
@@ -215,6 +251,8 @@ def load_mapping(path: Path) -> tuple[list[dict], list[dict]]:
     for k, rule in enumerate(rules):
         if not all(isinstance(rule.get(key), str) for key in ("glob", "from", "to")):
             raise SystemExit(f"error: {path}: rules[{k}] には文字列の glob / from / to が要ります")
+        if not USE_NAME_RE.match(rule["to"]):
+            raise SystemExit(f"error: {path}: rules[{k}] の to {rule['to']!r} は色の名前（英数字と _）ではありません")
     for k, entry in enumerate(pixels):
         ok = isinstance(entry.get("file"), str) and isinstance(entry.get("to"), str)
         ok = ok and isinstance(entry.get("points"), list) and all(
@@ -222,6 +260,8 @@ def load_mapping(path: Path) -> tuple[list[dict], list[dict]]:
         )
         if not ok:
             raise SystemExit(f"error: {path}: pixels[{k}] には file / to と [x, y] の points が要ります")
+        if not USE_NAME_RE.match(entry["to"]):
+            raise SystemExit(f"error: {path}: pixels[{k}] の to {entry['to']!r} は色の名前（英数字と _）ではありません")
     return rules, pixels
 
 
@@ -250,6 +290,10 @@ def main(argv: list[str] | None = None) -> int:
             texts[grid] = exc
     reserved = set().union(*(used_chars(t) for t in texts.values() if isinstance(t, str)))
     shared: dict[str, str] = {}
+    unsafe = unsafe_derived(
+        {display(g).as_posix(): t for g, t in texts.items() if isinstance(t, str)},
+        {entry["file"] for entry in pixels},
+    )
     for grid in grids:
         rel = display(grid).as_posix()
         seen.add(rel)
@@ -257,6 +301,11 @@ def main(argv: list[str] | None = None) -> int:
             text = texts[grid]
             if isinstance(text, Exception):
                 raise text
+            if rel in unsafe:
+                raise MigrateError(
+                    f"{rel}: 画素を上書きする {unsafe[rel]} から派生していて、自分の map も持っています。"
+                    "上書きで足した文字がこの map に入らないので、map を手で直してから移行してください"
+                )
             result = migrate(rel, text, rules, pixels, shared, reserved)
         except MigrateError as exc:
             failed = True
