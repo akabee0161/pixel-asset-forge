@@ -87,7 +87,7 @@ def fix_file(path: Path, hand: set[str], keep: set[str], write: bool) -> list[Po
     fixed, changed = close_hands(read_frame(path), hand, keep)
     if write and changed:
         lines = path.read_text(encoding="utf-8").splitlines()
-        rows = [i for i, line in enumerate(lines) if line and not line.startswith("#")]
+        rows = [i for i, line in enumerate(lines) if line.strip() and not line.startswith("#")]  # gridfile と同じく空白だけの行は除く
         if len(rows) != len(fixed):
             raise HandOutlineError(f"{path}: グリッドの行数が {len(rows)}（{len(fixed)} のはず）")
         for x, y in changed:

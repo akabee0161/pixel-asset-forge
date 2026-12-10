@@ -155,6 +155,9 @@ def check_file(path: Path, bands: dict[str, tuple[int, int] | None], hanging: se
     if any(band is None for band in bands.values()):
         defaults = scale_for(grid.width).bands
         bands = {name: band or defaults[name] for name, band in bands.items()}
+    for name, (lo, hi) in bands.items():  # 行の範囲の上限は、コマの高さの中に収める
+        if not 0 <= lo <= hi < grid.height:
+            raise GridError(f"{path.name}: 行の範囲 {BAND_LABEL[name]} {lo}-{hi} がコマの高さ {grid.height} の外")
     body = without(grid.rows, hanging_pixels(grid.rows, grid.charmap, set(hanging), bands["trunk"][0])) \
         if hanging else grid.rows
     failures = []

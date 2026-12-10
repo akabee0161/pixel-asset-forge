@@ -180,6 +180,12 @@ class BodyCheck48Test(unittest.TestCase):
         self.assertEqual(code, 1, out)
         self.assertIn("胴からはみ出した画素", out)
 
+    def test_a_band_beyond_the_frame_height_is_an_input_error(self):
+        # 行の範囲の上限をコマの高さで検証する。IndexError のトレースバックにしない（CodeRabbit PR 3）
+        code, out = self.run_main(body48(), 48, "--head", "3-48")
+        self.assertEqual(code, 2, out)
+        self.assertIn("行の範囲", out)
+
     def test_non_square_stops(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = write_core(Path(tmp), "core_down_base.txt", whole_body(), 32)

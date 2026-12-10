@@ -192,6 +192,8 @@ def _judge_diagonal(light: set[Point], kind) -> tuple[list[str], Point]:
 
 def find_tips(rows: list[str], blade: frozenset[str], outline: frozenset[str],
               background: str = ".") -> list[Tip]:
+    width = max((len(r) for r in rows), default=0)  # 行の幅がそろっていなくても座標変換で落ちない
+    rows = [r.ljust(width, background) for r in rows]
     chars = {(x, y): c for y, r in enumerate(rows) for x, c in enumerate(r)}
     blade_pixels = {p for p, c in chars.items() if c in blade}
 

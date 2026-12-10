@@ -115,6 +115,12 @@ class TipRuleTest(unittest.TestCase):
         self.assertEqual(len(found), 1, found)
         self.assertTrue(any(p.startswith(rule) for p in found[0].problems), (found[0].problems, "\n".join(rows)))
 
+    def test_rows_of_different_widths_do_not_raise(self):
+        # 行の幅がそろっていない入力でも KeyError にしない。短い行は背景で埋めて判定する（CodeRabbit PR 3）
+        ragged = ["..b", "...bb", "..b", ".b", "bh"]
+        padded = [row.ljust(5, ".") for row in ragged]
+        self.assertEqual(find_tips(ragged, frozenset("b"), OUTLINE), find_tips(padded, frozenset("b"), OUTLINE))
+
     def test_approved_vertical_shapes_pass(self):
         for top, n in [([".o."], 1), ([".oo."], 2), (["..o..", ".ojo."], 3), ([".ooo.", "oojoo"], 3),
                        (["..oo..", ".oijo."], 4), ([".oooo.", "ooijoo"], 4)]:

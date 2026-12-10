@@ -118,6 +118,14 @@ def grid_text(f, head=GRID_HEAD):
 
 
 class FixFileTest(unittest.TestCase):
+    def test_a_whitespace_only_line_is_not_counted_as_a_grid_row(self):
+        # gridfile は空白だけの行を除く。--write が 33 行と数えて保存を拒否しない（CodeRabbit PR 3）
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "down_base.txt"
+            path.write_text(grid_text(scene()) + "   \n", encoding="utf-8")
+            changed = fix_file(path, HAND, frozenset(), write=True)
+            self.assertEqual(len(changed), 3)
+
     def test_only_the_changed_letters_are_rewritten(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "down_base.txt"
