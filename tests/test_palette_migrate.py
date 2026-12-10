@@ -226,6 +226,16 @@ class MainTest(unittest.TestCase):
         code, _ = self.run_with_child(child, [])
         self.assertEqual(code, 0)
 
+    def test_derived_file_with_an_empty_map_inherits_and_is_fine(self) -> None:
+        code, _ = self.run_with_child("# from: a.txt\n# transform: mirror_x\n# map:\n", self.override())
+        self.assertEqual(code, 0)
+
+    def test_pixels_entry_without_points_does_not_guard_its_derived_files(self) -> None:
+        child = "# from: a.txt\n# transform: mirror_x\n# map: o=outline\n"
+        pixels = [{"file": self.grid.resolve().as_posix(), "points": [], "to": "hair_x"}]
+        code, _ = self.run_with_child(child, pixels)
+        self.assertEqual(code, 0)
+
     def write_mapping(self, rules: list[dict], pixels: list[dict]) -> Path:
         mapping = self.root / "bad.json"
         mapping.write_text(json.dumps({"rules": rules, "pixels": pixels}), encoding="utf-8")

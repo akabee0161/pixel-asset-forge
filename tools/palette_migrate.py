@@ -221,7 +221,8 @@ def unsafe_derived(texts: dict[str, str], override_files: set[str]) -> dict[str,
             if header.group(1) == "from":
                 parent[rel] = posixpath.normpath(posixpath.join(posixpath.dirname(rel), header.group(2).strip()))
             elif header.group(1) == "map":
-                own_map.add(rel)
+                if header.group(2).strip():  # an empty map is inherited from the source
+                    own_map.add(rel)
     bad: dict[str, str] = {}
     for rel in sorted(own_map & parent.keys()):
         seen, cur = {rel}, parent[rel]
@@ -292,7 +293,7 @@ def main(argv: list[str] | None = None) -> int:
     shared: dict[str, str] = {}
     unsafe = unsafe_derived(
         {display(g).as_posix(): t for g, t in texts.items() if isinstance(t, str)},
-        {entry["file"] for entry in pixels},
+        {entry["file"] for entry in pixels if entry["points"]},
     )
     for grid in grids:
         rel = display(grid).as_posix()
