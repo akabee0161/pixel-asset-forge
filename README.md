@@ -351,8 +351,11 @@ palette/kinds.json         種類の一覧と説明（道具が種類で物を�
 palette/uses/<型>.json     用途の色 -> 色見本・種類・説明。絵の map はここの名前を書く（common.json は全型の輪郭）
 types/<type>/SPEC.md       型ごとの機械的な規約（寸法・構成・並び方）
 types/<type>/reference/    合格済みのお手本。絵柄はここで揃える（`unit` は `assets/unit/roran/` が手本）
-types/unit/base/           unit の素体（4方向）。新しい unit を複製して作る土台
+types/unit/base/           unit の素体（男性・女性の各4方向）。新しい unit を複製して作る土台
 assets/<type>/<name>.txt   アセットの元テキスト（これが正）
+assets/part/<種類>/        unit の部品（素体抜き。compose.py が重ねてコマにする。2.7）
+compose/<unit>.json        unit の部品の組み立て方（compose.py が読む）
+checks/<unit>.json         unit の確認の設定（unit_rules.py が読む）。checks/items.json は item の先端の確認（tip_check.py --items）
 sheets/<unit>.txt          unit のシート定義
 sets/<物>.txt              物のセットの定義（16px の部品をどう組むか）
 layouts/<map>.txt          tilemap.py --layout に渡すマップ
@@ -370,7 +373,7 @@ seed/face32.py             リポジトリ化前の原型。もう使ってい�
 | `face`（顔グラ） | reference 1点（`knight`） | 32x32 | [`types/face/SPEC.md`](types/face/SPEC.md) |
 | `item`（小物） | 3点（`chest`・`sword`・`bow`） | 16x16 | [`types/item/SPEC.md`](types/item/SPEC.md) |
 | `tile`（マップ） | 77点（草原57・城内20）。うち12点は物のセット3つ（村・岩・木）の部品 | 16x16（セットは 32x32） | [`types/tile/SPEC.md`](types/tile/SPEC.md) |
-| `unit`（マップ上のキャラ） | 1体24コマ（ロラン）＋素体4方向 | 32x32 | [`types/unit/SPEC.md`](types/unit/SPEC.md) |
+| `unit`（マップ上のキャラ） | 1体24コマ（ロラン）＋素体（男性・女性、各4方向） | 32x32 | [`types/unit/SPEC.md`](types/unit/SPEC.md) |
 
 **「正」はテキストで、PNG は生成物。** 絵を変えるときに編集するのは `assets/**/*.txt` だけで、
 PNG を直接編集しない。

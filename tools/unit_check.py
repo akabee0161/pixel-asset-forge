@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """ユニットのコマを、見せる前に機械で確かめる（自己チェック①）。
 
-    tools/unit_check.py assets/unit/roran --items klmstuw
     tools/unit_check.py assets/unit/roran --items GHJRkmns
 
 1. 脚の中心: 向きごとに、全コマの脚（y>=24。48px のコマは y>=37 の画素から、輪郭 `o` と --items の文字を除く）の
@@ -11,14 +10,14 @@
    同じ向きの `<向き>_base` に無いもの。報告だけで、終了コードには影響しない。
    歩きの足先のようにわざと切れているものもあるので、1件ずつ目で確かめる。
 
-完成済みのロラン・イネスで測った偽陽性（2026-10-04）: 脚の中心 0件、増えた切れ目 7件
+完成済みのロラン・character-tactics のイネスで測った偽陽性（2026-10-04）: 脚の中心 0件、増えた切れ目 7件
 （歩きの足先5、攻撃2）。輪郭の切れ目をそのまま数えると 140か所、孤立した1画素は 824か所で、
-どちらも検査に使えなかった（docs/superpowers/specs/2026-10-04-unit-drawing-workflow-design.md）。
+どちらも検査に使えなかった（character-tactics の docs/superpowers/specs/2026-10-04-unit-drawing-workflow-design.md）。
 
 DIR の直下の `<向き>_<名前>.txt` だけを読む（`parts/` などの下は読まない）。
 
 --core CORE_DIR: 部品で組むユニットは、脚の中心を組んだコマでなく芯（CORE_DIR/core_<コマ>.txt）で測る。
-手前の武器・弓の輪郭がつま先にかかると、組んだコマでは脚の中心がずれて見えるため（イネスの down の攻撃。
+手前の武器・弓の輪郭がつま先にかかると、組んだコマでは脚の中心がずれて見えるため（character-tactics のイネスの down の攻撃。
 武器が重なる形はほかにも多くありうる。2026-10-16 依頼者）。増えた切れ目は組んだコマで見る。
 """
 from __future__ import annotations

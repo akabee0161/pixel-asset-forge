@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """ユニットの武器と、それを握る手を、見せる前に機械で確かめる（自己チェック①の道具の1つ）。
 
-    tools/weapon_check.py assets/unit/spear-knight \\
+    tools/weapon_check.py assets/unit/roran \\
         --blade blade_hi,blade_base --weapon weapon_shaft_base,weapon_shaft_shadow \\
-        --hand skin_ruddy_hi,skin_ruddy_base,skin_ruddy_shadow --hidden left_atk_hit,right_atk_hit
+        --hand skin_pale_hi,skin_pale_base,skin_pale_shadow --hidden left_atk_hit,right_atk_hit
 
 色はファイルごとの文字ではなく、用途の色の名前（palette/uses）で指定する。
 - 刃（--blade）: 武器の先の色。「穂先」は、手から一番遠い刃の画素とする
@@ -37,7 +37,7 @@
 left の立ち・歩きの 1px 幅の手（各4コマ、依頼者が欠陥と判断し ISSUES.md へ）だけ。
 down の攻撃で武器が短くなるのは奥行きの表現（--depth down）、武器が体に隠れるコマは意図（--hidden）と依頼者が判断。
 弓（character-tactics のイネス）は両手で持つので、握る位置・穂先の向きの考え方が合わず、対象外。
-ロランの指定は checks/<ユニット>.json の weapon_check（tools/unit_rules.py が渡す）、敵の指定は types/unit/SPEC.md の自己チェック①。
+ロランの指定は checks/<ユニット>.json の weapon_check（tools/unit_rules.py が渡す）。
 
 DIR の直下の `<向き>_<名前>.txt` だけを読む。
 """

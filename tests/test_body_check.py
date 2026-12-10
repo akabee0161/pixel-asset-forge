@@ -89,13 +89,13 @@ class BodyCheckTest(unittest.TestCase):
         self.assertEqual(holes(rows_of(pixels)), [(5, 5)])
 
     def test_a_gap_open_to_the_outside_is_not_a_hole(self):
-        # 耳と頭の間のすき間のように、外とつながる透明は穴でない（2026-10-16 依頼者。ガウの up (21,12)）
+        # 耳と頭の間のすき間のように、外とつながる透明は穴でない（2026-10-16 依頼者。character-tactics のガウの up (21,12)）
         pixels = whole_body()
         pixels[(11, 1)] = "o"
         self.assertEqual(holes(rows_of(pixels)), [])
 
     def test_hanging_hair_is_left_out_of_the_trunk(self):
-        # 肩より下へ垂れた髪・かぶり物（芯に含めて組んだユニット）は、はみ出しと中心から外す（2026-10-16 依頼者。ガウの頭巾）
+        # 肩より下へ垂れた髪・かぶり物（芯に含めて組んだユニット）は、はみ出しと中心から外す（2026-10-16 依頼者。character-tactics のガウの頭巾）
         pixels = whole_body() | hanging_hair()
         rows = rows_of(pixels)
         self.assertNotEqual(protrusions(rows, BANDS["trunk"]), [])

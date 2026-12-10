@@ -24,7 +24,7 @@
 重なりは、奥→手前の積み上げで決める（stack_order）。素体の上に front は手前へ、back は一番奥へ積む。
 
 部品は設定ファイルに書いた順に重ねる。部品が自分の輪郭を持っていれば、体に接するところも輪郭で閉じる。
-設定ファイルの形は docs/superpowers/specs/2026-10-04-unit-drawing-workflow-design.md と
+設定ファイルの形は character-tactics の docs/superpowers/specs/2026-10-04-unit-drawing-workflow-design.md と
 types/unit/SPEC.md の「描く手順」を参照。パスは forge の直下からの相対。
 
 組み立てたコマを手で直したら、`--check` は差ありと出る。手で直したコマ（組み立て結果と違うコマ）があると、

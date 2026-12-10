@@ -44,7 +44,7 @@ class ReorderTest(unittest.TestCase):
                 reorder(CONFIG, "left", order)
 
     def test_parts_without_a_state_in_the_name_are_named_by_their_first_half(self):
-        # ガウの頭巾・髪・短剣は向きごとに1枚（hood_left.txt）で、状態の名前が付かない
+        # character-tactics のガウの頭巾・髪・短剣は向きごとに1枚（hood_left.txt）で、状態の名前が付かない
         roran = {"unit": "roran", "frames": {"left_base": {"body": "core.txt", "layers": [
             {"part": "assets/part/head/hood/hood_left.txt", "z": "front"},
             {"part": "assets/part/equip/dagger/dagger_left.txt", "z": "back"}]}}}
@@ -53,7 +53,7 @@ class ReorderTest(unittest.TestCase):
                          [("dagger_left", "front"), ("hood_left", "front")])
 
     def test_part_missing_from_some_frames_is_skipped_there(self):
-        # ガウの left_atk_wind は短剣の層を持たない（体に隠れる）。ほかのコマにある部品は、無いコマでは飛ばす
+        # character-tactics のガウの left_atk_wind は短剣の層を持たない（体に隠れる）。ほかのコマにある部品は、無いコマでは飛ばす
         roran = {"unit": "roran", "frames": {
             "left_base": {"body": "core.txt", "layers": [{"part": "p/hood_left.txt", "z": "front"},
                                                           {"part": "p/dagger_left.txt", "z": "back"}]},

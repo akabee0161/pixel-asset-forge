@@ -71,7 +71,7 @@ def _centre(points) -> tuple[float, float]:
 
 def _direction(group: set[Point], root: set[Point], hilt: set[Point]) -> tuple[str | None, str]:
     """(向き, 決まらないときの理由)。根元の重心からまとまりの重心への向き。刃が1行だけで両者が重なるときは、
-    刃に上下左右で接する柄の画素（hilt）の重心から刃の重心への向き（ガウの短剣の atk_wind）。"""
+    刃に上下左右で接する柄の画素（hilt）の重心から刃の重心への向き（character-tactics のガウの短剣の atk_wind）。"""
     cx, cy = _centre(group)
     rx, ry = _centre(root)
     if math.hypot(cx - rx, cy - ry) < 1e-9 and hilt:
@@ -93,7 +93,7 @@ def _run(xs: list[int]) -> bool:
 
 def _judge_axis(light: set[Point], root: set[Point], kind, n: int) -> tuple[list[str], Point]:
     """先端が上を向いた縦の刃。kind(p) は 'light'・'outline'・'background'・'other'。
-    根元（柄に接する画素）のある行は外形を見ない（柄の黒を刃の外形に数えないため。ガウの短剣の up_atk_wind）。"""
+    根元（柄に接する画素）のある行は外形を見ない（柄の黒を刃の外形に数えないため。character-tactics のガウの短剣の up_atk_wind）。"""
     problems: list[str] = []
     top = min(y for _, y in light)
     rows: dict[int, list[int]] = {}

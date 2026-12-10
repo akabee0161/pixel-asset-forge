@@ -48,7 +48,7 @@ class CloseHandsTest(unittest.TestCase):
 
     def test_gap_to_transparent_gets_outline(self):
         fixed, changed = close_hands(scene(), HAND)
-        self.assertEqual(fixed[19][20], "contour")  # 手の上が透明だった（ガウの down の左手）
+        self.assertEqual(fixed[19][20], "contour")  # 手の上が透明だった（character-tactics のガウの down の左手）
         self.assertIn((20, 19), changed)
 
     def test_sleeve_cuff_above_is_outlined_too(self):

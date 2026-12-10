@@ -4,8 +4,8 @@
 依頼者はスマホで見るので、HTML のページ（compose_page.py など）の代わりに使う。
 
     tools/phone_sheet.py order compose/roran.json build/phone [--dirs down,up] [--states base,idle2] [--against DIR]
-    tools/phone_sheet.py diff assets/unit/roran build/gau_cand down build/phone/gau_down_diff.png [--states ...]
-    tools/phone_sheet.py cmp assets/unit/roran down build/phone/gau_down_cmp.png A=build/candA B=build/candB@right [--states ...]
+    tools/phone_sheet.py diff assets/unit/roran build/roran_cand down build/phone/roran_down_diff.png [--states ...]
+    tools/phone_sheet.py cmp assets/unit/roran down build/phone/roran_down_cmp.png A=build/candA B=build/candB@right [--states ...]
 
 - order: 向きごとに1枚（OUTDIR/<ユニット>_<向き>_order.png）。各行が1コマで、部品を奥→手前に並べ、最後に組んだ絵。
   --against は今の絵の置き場（省くと assets/unit/<ユニット>/。今の絵が無くても作る）
@@ -14,7 +14,7 @@
 
 --states を省くと、order は設定にあるその向きのコマすべて、diff・cmp は今の絵の置き場にあるその向きのコマすべて
 （並びは base・idle2・walk_a・walk_b・atk_wind・atk_draw・atk_hit・atk_release、ほかは名前順で後ろ）。
-ガウの描き直し（2026-10-15）で作業フォルダに作った phone_png・phone_diff・phone_cmp を1本にまとめた。
+character-tactics のガウの描き直し（2026-10-15）で作業フォルダに作った phone_png・phone_diff・phone_cmp を1本にまとめた。
 """
 from __future__ import annotations
 

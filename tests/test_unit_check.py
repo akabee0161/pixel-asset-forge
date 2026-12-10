@@ -175,7 +175,7 @@ class MainTest(unittest.TestCase):
             self.assertIn("FAIL", err)
 
     def test_core_measures_the_legs_on_the_core_parts(self):
-        # 手前の弓の輪郭がつま先を隠すと、組んだコマでは脚の中心がずれて見える（イネスの down の攻撃）。
+        # 手前の弓の輪郭がつま先を隠すと、組んだコマでは脚の中心がずれて見える（character-tactics のイネスの down の攻撃）。
         # 部品で組むユニットは芯で測る（2026-10-16 依頼者）
         with tempfile.TemporaryDirectory() as tmp:
             unit, core = Path(tmp) / "unit", Path(tmp) / "core"

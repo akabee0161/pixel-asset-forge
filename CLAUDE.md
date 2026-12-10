@@ -67,7 +67,7 @@
 .venv/bin/python tools/compose.py compose/roran.json --check   # ロランは全24コマが部品から再現できる（拳が閉じていないと終了 2）
 .venv/bin/python tools/compose_page.py --help  # 部品と組んだ結果を層の順に並べる確認ページ（--dirs down,right のようにカンマ区切り）
 .venv/bin/python tools/phone_sheet.py order compose/roran.json build/phone  # スマホで見る PNG（部品を奥→手前。今の絵と案を並べる diff・cmp もある。--help）
-.venv/bin/python tools/reorder.py compose/roran.json OUT.json left sword,CORE,shield  # ある向きの重なり順だけを変えた compose の設定の写し
+.venv/bin/python tools/reorder.py compose/roran.json OUT.json left sword,sword_hand,CORE,hair_roran,shield_hand,shield  # ある向きの重なり順だけを変えた compose の設定の写し
 .venv/bin/python tools/unit_picker.py PICKER.json --out build/picker/roran.html  # unit の部品の案を組み合わせて選ぶページ（CP1 で必須。設定の形は tools/unit_picker.py の docstring）
 .venv/bin/python tools/sets.py                # 16px の部品を組んで物を出す（build/sets/）
 .venv/bin/python tools/contact_sheet.py       # build/contact_sheet.png

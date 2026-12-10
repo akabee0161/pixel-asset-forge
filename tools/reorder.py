@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """compose の設定の、ある向きの重なり順だけを変えた写しを作る。
 
-    tools/reorder.py compose/roran.json build/roran_left.json left sword,CORE,shield
+    tools/reorder.py compose/roran.json build/roran_left.json left sword,sword_hand,CORE,hair_roran,shield_hand,shield
 
 順は奥→手前で、部品のファイル名の前半（sword など）と芯（CORE）で書く。CORE より前は back（芯に近いものから並べ直す）、
 後ろは front。その向きのコマの部品を、漏れなく1回ずつ書く（一部のコマにしか無い部品は、無いコマでは飛ばす）。写しを tools/compose.py --out や compose_page.py に渡して見比べる。
@@ -22,7 +22,7 @@ class ReorderError(Exception):
 
 
 def _key(part: str, direction: str) -> str:
-    """部品のファイル名の前半。bow_left_base → bow。状態の付かない部品（ガウの hood_left）は hood。"""
+    """部品のファイル名の前半。bow_left_base → bow。状態の付かない部品（character-tactics のガウの hood_left）は hood。"""
     stem = Path(part).stem
     if f"_{direction}_" in stem:
         return stem.split(f"_{direction}_")[0]

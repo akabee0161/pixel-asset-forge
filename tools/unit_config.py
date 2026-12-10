@@ -1,16 +1,16 @@
 """ユニットの確認の設定ファイル checks/<ユニット>.json を読む（2026-10-16）。
 
 設定ファイルは確認の道具（tools/order_check.py ほか）と入口 tools/unit_rules.py が読む。形は
-docs/superpowers/specs/2026-10-16-policy-check-tools-design.md の「ユニットごとの設定ファイル」。
+character-tactics の docs/superpowers/specs/2026-10-16-policy-check-tools-design.md の「ユニットごとの設定ファイル」。
 
     {
       "unit": "roran",
       "compose": "compose/roran.json",
       "body": "male",
-      "head_chars": "efgh",
-      "items": "stlmn",
-      "parts": {"dagger": {"weapon": true, "blade": "st", "moves": true}, ...},
-      "orders": {"down": ["CORE", "dagger", ...], ...},
+      "head_chars": "",
+      "items": "GHJRkmns",
+      "parts": {"sword": {"weapon": true, "blade": "ij", "moves": true}, ...},
+      "orders": {"down": ["CORE", "sword", ...], ...},
       "eyes": {"down": {"x": [14, 17], "y": [11, 12]}, "up": null, ...},
       "weapon_check": {"depth": [...], "partial": [...]},
       "lift": {"base": 2, "idle2": 1, "walk_a": 1, ...},
@@ -23,7 +23,7 @@ weapon_check の刃・柄・手の色も設定に書かず、tools/unit_rules.py
 weapon_check に blade・weapon・hand が書いてあれば UnitConfigError。
 body は素体の型（male・female）。body_check.py の「はみ出し」は、2026-11-05 から男女どちらの体にも掛けない（D の敵の組み直しの後にやめた）。
 head_chars は芯に描いた髪・かぶり物の文字（body_check.py が胴のはみ出しと中心から外す。芯に髪・かぶり物を
-含めて組んだロラン・character-tactics のイネス・ガウのため。2026-10-16 から髪・かぶり物は別の部品にする。character-tactics のイネスは 2026-12-03、ガウも同日に分けた）。
+含めて組んだ character-tactics のユニット（ロランも 2026-12-06 までそうだった）のため。2026-10-16 から髪・かぶり物は別の部品にする。character-tactics のイネスは 2026-12-03、ガウも同日に分けた）。
 色でなく文字で書くのは、character-tactics のガウの昔の頭巾の用途の色 hood_hi が頭の文字 f と胴の文字 p の両方に使われていて、色では頭と胴を分けられなかったため。
 eyes は向きごとの目の画素（x の列と、[上の行, 下の行]）。目の無い向きは null。目を芯に描いたユニット（ロラン・character-tactics のイネス・ガウ）
 だけが書く。目の部品（parts の eye）があるユニットは書かない（書けば UnitConfigError。目は部品の画素から読む。2026-10-30）。
@@ -34,7 +34,7 @@ UnitConfigError（道具は終了コード 2）。parts の役割:
 - fist: 拳。grips（握る部品）・fist_sizes（手の肌の外接矩形「横x縦」）は 81
 - moves: 待機の2コマ目に base から動いてよい。fixed: どのコマでも動かない。3・4
 - open_chars: 体の上で輪郭を付けない文字（弓の弦）。33
-- head: 髪・かぶり物の部品（ミストから芯と分ける。2026-10-16）。eye_check.py が芯に重ねて目の隣を見る
+- head: 髪・かぶり物の部品（character-tactics のミストから芯と分ける。2026-10-16）。eye_check.py が芯に重ねて目の隣を見る
 - eye: 目の部品（assets/part/eye/。2026-10-30）。eye_check.py が背景でない画素を目として読む。head・weapon・fist と一緒に書けない
 
 lift は飛ぶユニットだけが書く（2026-11-29 依頼者。ピコ）。コマの状態（base・idle2・walk_a・atk_hit など）→ 体全体を持ち上げる画素数。

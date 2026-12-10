@@ -79,7 +79,7 @@ class EyeCheckTest(unittest.TestCase):
         self.assertEqual(out.count("目の上端の行"), 1)
 
     def add_hair(self, pixels: dict, head: bool = True) -> None:
-        """down_base に髪の部品を芯の手前に重ねる（ミストから髪・かぶり物を別の部品にする。2026-10-16）。"""
+        """down_base に髪の部品を芯の手前に重ねる（character-tactics のミストから髪・かぶり物を別の部品にする。2026-10-16）。"""
         self.fx.maps["hair"] = "o=contour h=face_hair_base"
         self.fx.frames["down_base"]["hair"] = pixels
         self.fx.checks["parts"]["hair"] = {"head": True} if head else {}

@@ -58,7 +58,7 @@ class Workspace:
     def config(self, **overrides) -> Path:
         data = {
             "unit": "roran",
-            "title": "ガウの組み合わせ",
+            "title": "ロランの組み合わせ",
             "body": "body_{dir}.txt",
             "elements": {
                 "head": {"label": "頭", "variants": {

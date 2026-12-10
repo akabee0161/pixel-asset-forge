@@ -13,17 +13,17 @@
 
     {
       "unit": "roran",
-      "title": "ガウの部品の組み合わせ",
+      "title": "ロランの部品の組み合わせ",
       "body": "types/unit/base/male_{dir}.txt",
       "directions": ["down", "up", "left", "right"],          # 省略時はこの4つ
       "elements": {                                            # 書いた順に重ね、この順で記号に並べる
         "head": {"label": "頭", "variants": {
-          "H1": {"label": "丸い頭巾", "layers": [{"part": "build/cand/hood_A_{dir}.txt", "z": "front"}]}}},
-        "dagger": {"label": "短剣", "variants": {
-          "D1": {"label": "4px", "layers": [{"part": "build/cand/dagger_A_{dir}.txt", "z": {"left": "back"}}]}}}
+          "H1": {"label": "短い髪", "layers": [{"part": "build/cand/hair_A_{dir}.txt", "z": "front"}]}}},
+        "sword": {"label": "剣", "variants": {
+          "D1": {"label": "4px", "layers": [{"part": "build/cand/sword_A_{dir}.txt", "z": {"left": "back"}}]}}}
       },
-      "default": {"head": "H1", "dagger": "D1"},               # 省略時は各要素の最初の案
-      "matrix": {"rows": "head", "cols": "dagger"},            # 一覧の表の行と列（省略時は最初の2要素）
+      "default": {"head": "H1", "sword": "D1"},               # 省略時は各要素の最初の案
+      "matrix": {"rows": "head", "cols": "sword"},            # 一覧の表の行と列（省略時は最初の2要素）
       "refs": {"ロラン": "assets/unit/roran/{dir}_base.txt"}  # 並べて比べる見本（任意）
     }
 

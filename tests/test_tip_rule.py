@@ -208,7 +208,7 @@ class TipRuleTest(unittest.TestCase):
         self.assert_rule(rows[3:], "決まり3")  # 刃の色が y=0 で、蓋が無い
 
     def test_a_one_row_blade_gets_its_direction_from_the_hilt(self):
-        # 刃が1行しかないと、刃の画素がすべて根元になり、重心どうしで向きが決まらない（ガウの短剣の atk_wind）。
+        # 刃が1行しかないと、刃の画素がすべて根元になり、重心どうしで向きが決まらない（character-tactics のガウの短剣の atk_wind）。
         # そのときは、刃に上下左右で接する柄の画素から刃へ向かう向きにする
         rows = ["........",
                 ".ohmmho.",
@@ -221,7 +221,7 @@ class TipRuleTest(unittest.TestCase):
         self.assert_rule(wide_cap, "決まり1")
 
     def test_outline_of_a_wider_hilt_is_not_counted_as_the_blade(self):
-        # 刃が1行で柄に接する行は根元。柄の黒（(1,2)）まで外形に数えない（ガウの短剣の up_atk_wind）。蓋は今までどおり見る
+        # 刃が1行で柄に接する行は根元。柄の黒（(1,2)）まで外形に数えない（character-tactics のガウの短剣の up_atk_wind）。蓋は今までどおり見る
         rows = ["........",
                 ".ohmho..",
                 ".ooijo..",
