@@ -108,7 +108,8 @@
 
 `tests/` から `assets/` の生きているタイルを読むと、そのタイルを描き直したときに
 テストが落ちる。実際に `river_v` の作り直しで落ちた。比較したい相手は
-`tests/fixtures/` に固定する。
+`tests/fixtures/` に固定する。`tests/test_no_live_assets.py` が、テストが `assets/` を読むと落とす。
+わざと出荷物を確かめるテストは、そのファイルの `ALLOWED` に理由を書く（2026-12-09）。
 
 ## 残っている課題は ISSUES.md にある
 

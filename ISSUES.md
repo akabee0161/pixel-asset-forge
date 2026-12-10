@@ -26,7 +26,6 @@
 |---|---|---|---|
 | **`probe_colors.py --pairs` が色リテラルをコメントとして捨てる** | `read_pairs()` は行の中の `#` 以降をすべてコメントとして扱う。`#3f8a3c grass_base` の行は丸ごと捨てられ（比較せずに終了コード 0）、`grass_base #3f8a3c` はエラーになる。トークンを見て、`#rrggbb` は色として残し、それ以外の `#` からをコメントにする。両方の順序をテストする | 小 | character-tactics の PR の CodeRabbit の指摘（2026-09-30） |
 | **`probe_colors.py --pairs` の読み込みエラーがトレースバックになる** | `read_pairs()` の呼び出しが `main()` の `try` の外にあるので、1色だけの行の `GridError` や、ファイルが無いときの `OSError` が `FAIL`（終了コード 2）にならずに漏れる | 小 | 同上 |
-| **`RiverDerivationTest` が現役の川のタイルを読んでいる** | `tests/test_tools.py` の `RiverDerivationTest` が `assets/tile/river_*.txt` を直接読んでおり、「回帰テストに現役のアートを参照させない」（CLAUDE.md）に反する。出荷する川の派生宣言の検査は残したまま、比較する入力を `tests/fixtures/` に固定する | 小 | character-tactics#22 の CodeRabbit の指摘（2026-09-30） |
 
 ## ツールの改善（挙動は変えない）
 
