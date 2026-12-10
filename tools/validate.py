@@ -44,6 +44,10 @@ def collect(targets: list[Path]) -> list[Path]:
     return grids
 
 
+WEAPON_KINDS = frozenset({"blade", "weapon"})
+EQUIPMENT_KINDS = frozenset({"blade", "weapon", "shield"})
+
+
 def palette_rules(path: Path, grid: Grid, pal: palette_mod.Palette) -> list[str]:
     """Rules on which use colours a grid may name. ``path`` is repo-relative.
 
@@ -57,6 +61,19 @@ def palette_rules(path: Path, grid: Grid, pal: palette_mod.Palette) -> list[str]
         if n not in allowed:
             errors.append(f"{n!r} is a {pal.uses[n].type} colour, but this grid's type is {grid.type!r}")
 
+    parts = path.parts
+    if parts[:3] == ("assets", "part", "equip") and len(parts) >= 5:
+        permitted = {"outline", "shield"} if parts[3] == "shield" else {"outline", *WEAPON_KINDS}
+        for n in names:
+            if pal.kind_of(n) not in permitted:
+                errors.append(
+                    f"{n!r} (kind {pal.kind_of(n)}) is not allowed in equip/{parts[3]}: "
+                    f"only {', '.join(sorted(permitted))}"
+                )
+    elif parts[:2] == ("assets", "part") or parts[:3] == ("types", "unit", "base"):
+        for n in names:
+            if pal.kind_of(n) in EQUIPMENT_KINDS:
+                errors.append(f"{n!r} (kind {pal.kind_of(n)}) is equipment; a body part or base must not use blade/weapon/shield")
     return errors
 
 

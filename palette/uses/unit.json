@@ -64,24 +64,79 @@
     "kind": "shield",
     "note": "ロランの盾（暗）"
   },
-  "hair_blue_hi": {
-    "swatch": "hair_hi",
-    "kind": "hair",
-    "note": "青い髪（明）。PR 3 で一枚絵のロランを消すまでの暫定"
+  "clothes_bluegrey_base": {
+    "swatch": "bluegrey_coat_base",
+    "kind": "cloth",
+    "note": "ロランの青灰色のコートとズボン（中）"
   },
-  "hair_blue_base": {
-    "swatch": "hair_base",
-    "kind": "hair",
-    "note": "青い髪（中）。同上"
+  "clothes_bluegrey_hi": {
+    "swatch": "bluegrey_coat_hi",
+    "kind": "cloth",
+    "note": "ロランの青灰色のコートとズボン（明）"
   },
-  "hair_blue_shadow": {
-    "swatch": "hair_shadow",
-    "kind": "hair",
-    "note": "青い髪（暗）。同上"
+  "clothes_bluegrey_shadow": {
+    "swatch": "bluegrey_coat_shadow",
+    "kind": "cloth",
+    "note": "ロランの青灰色のコートとズボン（暗）"
   },
-  "hair_blue_dark": {
-    "swatch": "hair_dark",
+  "hair_smoke_base": {
+    "swatch": "smoke_hair_base",
     "kind": "hair",
-    "note": "青い髪（最暗）。同上"
+    "note": "ロランの紫寄りの灰の髪（中）"
+  },
+  "hair_smoke_dark": {
+    "swatch": "smoke_hair_dark",
+    "kind": "hair",
+    "note": "ロランの紫寄りの灰の髪（最暗）"
+  },
+  "hair_smoke_hi": {
+    "swatch": "smoke_hair_hi",
+    "kind": "hair",
+    "note": "ロランの紫寄りの灰の髪（明）"
+  },
+  "hair_smoke_shadow": {
+    "swatch": "smoke_hair_shadow",
+    "kind": "hair",
+    "note": "ロランの紫寄りの灰の髪（暗）"
+  },
+  "skin_pale_base": {
+    "swatch": "pale_base",
+    "kind": "skin",
+    "note": "白い肌・拳（仲間・主人公・ボルグ、顔に合わせた肌）（中）"
+  },
+  "skin_pale_deep": {
+    "swatch": "pale_deep",
+    "kind": "skin",
+    "note": "白い肌・拳（ロランの首の行）（濃）"
+  },
+  "skin_pale_hi": {
+    "swatch": "pale_hi",
+    "kind": "skin",
+    "note": "白い肌・拳（仲間・主人公・ボルグ、顔に合わせた肌）（明）"
+  },
+  "skin_pale_shadow": {
+    "swatch": "pale_shadow",
+    "kind": "skin",
+    "note": "白い肌・拳（仲間・主人公・ボルグ、顔に合わせた肌）（暗）"
+  },
+  "weapon_pommel": {
+    "swatch": "roof_base",
+    "kind": "weapon",
+    "note": "剣の柄頭"
+  },
+  "weapon_shaft_base": {
+    "swatch": "wood_base",
+    "kind": "weapon",
+    "note": "武器の柄・握り・鍔・弓の本体・矢柄（中）"
+  },
+  "weapon_shaft_hi": {
+    "swatch": "wood_hi",
+    "kind": "weapon",
+    "note": "武器の柄・握り・鍔・弓の本体・矢柄（明）"
+  },
+  "weapon_shaft_shadow": {
+    "swatch": "wood_shadow",
+    "kind": "weapon",
+    "note": "武器の柄・握り・鍔・弓の本体・矢柄（暗）"
   }
 }

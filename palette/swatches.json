@@ -214,5 +214,49 @@
   "steel_shadow": {
     "hex": "#6b7380",
     "note": "鋼・白銀の色（暗。stone_shadow と同じ色。刃・兜・盾・矢尻・弦・襟用。tile の石は stone_*。2026-12-06 に名前を付け替えた）"
+  },
+  "bluegrey_coat_base": {
+    "hex": "#587080",
+    "note": "ロランのコートの青灰の中（顔グラの襟の色）"
+  },
+  "bluegrey_coat_hi": {
+    "hex": "#6c8ca0",
+    "note": "ロランのコートの青灰の明（顔グラの襟 #587080 前後に合わせた。2026-12-06）"
+  },
+  "bluegrey_coat_shadow": {
+    "hex": "#3f5262",
+    "note": "ロランのコートの青灰の暗（髪の暗と dE 9.2 で WARN）"
+  },
+  "smoke_hair_base": {
+    "hex": "#646072",
+    "note": "ロランの髪の紫寄りの灰の中"
+  },
+  "smoke_hair_dark": {
+    "hex": "#2c2a3a",
+    "note": "ロランの髪の紫寄りの灰の最暗"
+  },
+  "smoke_hair_hi": {
+    "hex": "#7c7890",
+    "note": "ロランの髪の紫寄りの灰の明（顔グラの髪 #606070 前後に合わせた。2026-12-06。probe_colors で輪郭・肌・刃と測り HARD 0、刃の暗と WARN）"
+  },
+  "smoke_hair_shadow": {
+    "hex": "#48465a",
+    "note": "ロランの髪の紫寄りの灰の暗"
+  },
+  "pale_base": {
+    "hex": "#f6d6c6",
+    "note": "白い肌色の中"
+  },
+  "pale_deep": {
+    "hex": "#a87565",
+    "note": "白い肌色の濃（ロランの首の行）"
+  },
+  "pale_hi": {
+    "hex": "#fff0e8",
+    "note": "白い肌色の明"
+  },
+  "pale_shadow": {
+    "hex": "#d8a592",
+    "note": "白い肌色の暗"
   }
 }
