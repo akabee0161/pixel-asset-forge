@@ -22,6 +22,12 @@ CONFIG = {"unit": "t", "frames": {
 
 
 class ReorderTest(unittest.TestCase):
+    def test_a_frame_without_layers_is_treated_as_empty(self):
+        # compose.py は layers の無いコマを受理する。reorder が KeyError で落ちない（CodeRabbit PR 3）
+        config = {"unit": "t", "frames": {"left_base": {"body": "core.txt"}}}
+        out = reorder(config, "left", ["CORE"])
+        self.assertEqual(out["frames"]["left_base"].get("layers", []), [])
+
     def test_back_is_listed_nearest_the_core_first_and_front_far_to_near(self):
         out = reorder(CONFIG, "left", ["arrow", "bow", "CORE", "bow_hand"])
         layers = out["frames"]["left_base"]["layers"]

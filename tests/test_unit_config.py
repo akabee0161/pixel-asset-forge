@@ -142,6 +142,13 @@ class LoadTest(unittest.TestCase):
         del self.fx.frames["up_walk_a"]["sword_hand"]
         self.assertConfigError("up_walk_a")
 
+    def test_a_config_that_is_not_utf8_is_a_config_error(self):
+        path = self.fx.write(build=False)
+        path.write_bytes(b'{"unit": "\xff\xfe"}')
+        with self.assertRaises(UnitConfigError) as caught:
+            load_unit_config(path, self.fx.root)
+        self.assertIn(str(path), str(caught.exception))
+
     def test_fist_size_must_look_like_3x2(self):
         self.fx.checks["parts"]["sword_hand"]["fist_sizes"] = ["3*2"]
         self.assertConfigError("3x2 の形でない")

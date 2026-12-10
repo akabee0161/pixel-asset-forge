@@ -235,6 +235,21 @@ class WriteHtmlTest(unittest.TestCase):
             ws.close()
 
 
+class EmbeddedDataEscapeTest(unittest.TestCase):
+    def test_an_html_comment_opener_in_a_label_does_not_reach_the_page_raw(self):
+        # <!--<script> は HTML パーサーを二重エスケープ状態にして </script> を飲み込む（CodeRabbit PR 3）
+        ws = Workspace()
+        try:
+            out = write_html(load_picker(ws.config(elements={
+                "head": {"label": "<!--<script>", "variants": {"H1": {"label": "なし", "layers": []}}},
+                "weapon": {"label": "剣", "variants": {"D1": {"label": "なし", "layers": []}}}}), root=ws.root),
+                             ws.root / "build" / "roran.html")
+            text = out.read_text(encoding="utf-8")
+            self.assertNotIn("<!--<script>", text)
+        finally:
+            ws.close()
+
+
 class MainTest(unittest.TestCase):
     def run_main(self, argv: list[str]) -> tuple[int, str, str]:
         out, err = io.StringIO(), io.StringIO()

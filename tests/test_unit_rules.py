@@ -67,6 +67,7 @@ class UnitRulesTest(unittest.TestCase):
                 sword[(x, y)] = "i"
             sword[(19, y)] = sword[(25, y)] = "o"
         code, out = self.run_written(self.fx.write())
+        self.assertNotIn("NG   tip_check", out)  # NOTE は失敗として数えない（終了コードの 1 は part_outline の別の落ち）
         self.assertIn("ok   tip_check（対象外 1 件）", out)
         self.assertIn("       NOTE sword_down_base: sword の先端", out)
 

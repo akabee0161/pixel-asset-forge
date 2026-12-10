@@ -3,7 +3,7 @@
 32px の値は、それまで各道具が定数で持っていた値そのまま。48px の大きな unitの値は、32px の値を1.5倍にする（2026-11-06 依頼者の判断）。
 行の値は足元からの距離を1.5倍して移し、足元はゲームの FOOT_INSET = 2（コマの下から2px）を保った y=46（Claude の判断）。
 端数は体を測る範囲が狭くならない側へ丸める。blade_top は foot − max_height + 1（背丈の上限の頭頂）、
-idle2_blade_top は blade_top − 3（32px の2行 ×1.5）、walk_outline_row は walk_leg_top − 1。
+idle2_blade_top は 32px では blade_top − 2、48px では blade_top − 3（32px の2行 ×1.5）、walk_outline_row は walk_leg_top − 1。
 
 | 名前 | 32px | 48px | 使う道具 |
 |---|---|---|---|

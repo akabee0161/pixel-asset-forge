@@ -212,11 +212,11 @@ def load_unit_config(path: Path, root: Path = REPO_ROOT) -> UnitConfig:
 
     Resolve composition paths against root. Raise UnitConfigError for
     unreadable or invalid JSON, invalid configuration, or composition and
-    grid errors; text decoding errors propagate as UnicodeDecodeError.
+    grid errors, including text that is not UTF-8.
     """
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         raise UnitConfigError(f"{path}: 読めない: {exc}") from None
     except json.JSONDecodeError as exc:
         raise UnitConfigError(f"{path}: JSON として読めない: {exc}") from None

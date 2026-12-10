@@ -38,6 +38,9 @@ def read_frame(path: Path) -> Frame:
             else:
                 raise EnemyError(f"{path.name}: 文字 {ch!r} に色が割り当てられていない")
         frame.append(cells)
+    widths = {len(row) for row in frame}
+    if len(widths) > 1:  # parse() は行の長さを検査しない。不揃いな配列を返すと、読む道具が添字で落ちる
+        raise EnemyError(f"{path.name}: 行の幅がそろっていない（{', '.join(map(str, sorted(widths)))}）")
     return frame
 
 

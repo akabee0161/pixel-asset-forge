@@ -341,7 +341,7 @@ def build_data(picker: Picker) -> dict:
 
 
 def write_html(picker: Picker, out: Path) -> Path:
-    data = json.dumps(build_data(picker), ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    data = json.dumps(build_data(picker), ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
     page = TEMPLATE.read_text(encoding="utf-8").replace("__TITLE__", escape(picker.title)).replace("__DATA__", data)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")

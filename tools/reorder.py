@@ -44,7 +44,7 @@ def reorder(config: dict, direction: str, order: list[str]) -> dict:
     keys = {}
     for name in names:
         by_key = keys[name] = {}
-        for layer in out["frames"][name]["layers"]:
+        for layer in out["frames"][name].get("layers", []):  # compose.py は layers の無いコマを受理する
             key = _key(layer["part"], direction)
             if key in by_key:  # 片方を黙って落とさない
                 raise ReorderError(f"{name}: 名前が同じ {key} の部品が2つある（{by_key[key]['part']}・{layer['part']}）")

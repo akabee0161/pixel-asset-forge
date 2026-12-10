@@ -70,7 +70,7 @@ def check_items(config: Path, root: Path) -> tuple[list[tuple[str, str]], list[t
     形は {"items": {"assets/item/sword.txt": {"blade": "ijk"}, ...}}。パスは root から。"""
     try:
         data = json.loads(config.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ItemsConfigError(f"{config}: 読めない（{exc}）") from exc
     if not isinstance(data, dict) or set(data) != {"items"} or not isinstance(data["items"], dict):
         raise ItemsConfigError(f"{config.name}: {{\"items\": {{...}}}} の形でない")

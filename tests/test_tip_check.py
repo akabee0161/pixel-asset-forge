@@ -130,6 +130,14 @@ class ItemTipCheckTest(unittest.TestCase):
             code = main([f"--items={config}", "--root", str(self.root)])
         self.assertEqual(code, 0, out.getvalue())
 
+    def test_a_config_that_is_not_utf8_is_a_config_error(self):
+        config = self.root / "items.json"
+        config.write_bytes(b'{"items": {"a.txt": {"blade": "\xff\xfe"}}}')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            code = main(["--items", str(config), "--root", str(self.root)])
+        self.assertEqual(code, 2, out.getvalue())
+
     def test_an_unknown_character_is_a_config_error(self):
         code, out = self.run_items({"tip_item_ok.txt": {"blade": "Z"}})
         self.assertEqual(code, 2, out)
