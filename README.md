@@ -233,13 +233,29 @@ cat sheets/roran.txt
 `sheets/roran.txt` は、`assets/unit/roran/` のどのコマをシートのどこに置くかの定義である
 （形式は `layouts/` と同じ）。12行 = 3状態（idle / walk / attack）× 4方向（down / up / left / right）で、
 同じコマを何度使ってもよい（歩行は `[base, walk_a, base, walk_b]`）。
+定義に `# frames: idle=2 walk=4 attack=3` の行を書くと、`sheet.py` が各状態の列数とシートの横幅を
+この宣言と照らし合わせ、食い違えば止まる。数はゲームの JSON の `sprites.map` と同じにする。
 
 - `build/sheets/roran.png`（128×384）：**ゲームに渡す成果物**
-- `build/sheets/roran_preview.png`：目視用。**赤い横線が足元 y=30**、青い縦線が左右中心。
+- `build/sheets/roran_preview.png`：目視用。**赤い横線が足元 y=30**（48px のコマでは y=46）、青い縦線が左右中心。
   コマ間で足元が1pxずれるとアニメがガタつくが、1コマの拡大画像では分からない
 
-最後に出る表は足元と中心の実測である。`atk_hit` と横向きの `atk_wind` の `off` は、剣が体の外に出て
-外接矩形が広がるので中心がずれる、という仕様どおりの逸脱で、問題ではない。
+最後に出る表は足元（一番下の不透明な行）の実測である（助言のみ）。左右の中心は測らない。武器や盾を含む絵全体の幅の
+中心は体の中心にならず、大きな剣と盾を持つユニットでは全コマに `off` が出るため。
+
+動きを見るには、同じ定義から状態ごとの GIF を作る。
+
+```sh
+.venv/bin/python tools/sheet_gif.py sheets/roran.txt                 # idle / walk / attack の3本
+.venv/bin/python tools/sheet_gif.py sheets/roran.txt --state attack  # 1本だけ
+.venv/bin/python tools/sheet_gif.py sheets/roran.txt --fps attack=12 --scale 6
+.venv/bin/python tools/present.py OUT.png A.txt B.txt --ref face.png  # 案を並べて見せる画像
+.venv/bin/python tools/face_down.py IMG N OUT_PREFIX                  # 拡大されたドット絵の顔を N 升に戻す
+```
+
+- `build/sheets/roran_<状態>.gif`：4方向（down / up / left / right）を横に並べ、上の段は拡大、下の段は草の上に等倍（ゲームで描かれる大きさ）
+- 速さの既定は idle 4fps・walk 8fps・attack 6fps。ゲームで違うときは `--fps 状態=fps` で指定する（ゲームの JSON は読まない）
+- `present.py` は案のグリッドを並べた 1 枚の画像、`face_down.py` は拡大された顔の絵を元の画素に戻す
 
 ### 2.8 物のセット（16px の部品を組む）
 
@@ -293,6 +309,8 @@ check_colors.py ─── 隣り合う色が見分けられるか（助言）
 render.py ────────── 1枚ずつ PNG（等倍 + x8）      目視の基本
 tilemap.py ───────── タイルを並べる                 検証用
 sheet.py ──────────── unit をシートに組む           ゲームに渡す成果物
+sheet_gif.py ──────── unit の動きを GIF にする       目視用
+item_check.py ─────── 長い持ち物の形が左右対称か     item の確認
 sets.py ───────────── 部品を組んで物にする         ゲームに渡す成果物
 export.py ─────────── 対応表どおりにゲームへ書き出す  ゲームにコピーしたとき
 contact_sheet.py ─── 全点の一覧                     型をまたいだ比較
@@ -330,7 +348,7 @@ seed/face32.py             リポジトリ化前の原型。もう使ってい�
 | 型 | 点数 | 寸法 | 規約 |
 |---|---|---|---|
 | `face`（顔グラ） | reference 1点（`knight`） | 32x32 | [`types/face/SPEC.md`](types/face/SPEC.md) |
-| `item`（小物） | 1点（`chest`） | 16x16 | まだ無い |
+| `item`（小物） | 3点（`chest`・`sword`・`bow`） | 16x16 | [`types/item/SPEC.md`](types/item/SPEC.md) |
 | `tile`（マップ） | 77点（草原57・城内20）。うち12点は物のセット3つ（村・岩・木）の部品 | 16x16（セットは 32x32） | [`types/tile/SPEC.md`](types/tile/SPEC.md) |
 | `unit`（マップ上のキャラ） | 1体24コマ（ロラン）＋素体4方向 | 32x32 | [`types/unit/SPEC.md`](types/unit/SPEC.md) |
 

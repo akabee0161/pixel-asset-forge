@@ -48,15 +48,20 @@
 .venv/bin/python tools/probe_colors.py a b    # 2色が区別できるか（描く前に使う）
 .venv/bin/python tools/render.py              # txt -> png（等倍と x8）
 .venv/bin/python tools/tilemap.py             # tile を 3x3 で並べる（継ぎ目の確認）
+.venv/bin/python tools/tilemap.py --unplaced  # どのレイアウトにも置かれていないタイル（あれば終了コード 1）
 .venv/bin/python tools/sheet.py sheets/roran.txt  # unit のシートとプレビューを出す
+.venv/bin/python tools/sheet_gif.py sheets/roran.txt  # unit の動きを状態ごとの GIF にする（README 2.7）
+.venv/bin/python tools/item_check.py          # item の長い持ち物の形が軸 x+y=15 で左右対称か
 .venv/bin/python tools/sets.py                # 16px の部品を組んで物を出す（build/sets/）
 .venv/bin/python tools/contact_sheet.py       # build/contact_sheet.png
 .venv/bin/python tools/export.py MAP DEST     # 対応表どおりにゲームへ書き出す（README 2.10）
+.venv/bin/python tools/face_down.py IMG N OUT_PREFIX  # 拡大されたドット絵の顔を N 升に戻す
+.venv/bin/python tools/present.py OUT.png A.txt B.txt --ref face.png  # 案を並べて見せる画像
 .venv/bin/python -m unittest discover -s tests  # tools/ を触ったとき
 ```
 
 `tilemap.py --layout layouts/{example,field,castle_interior,objects}.txt` でマップを組む。
-新しいセットを作ったら、その全点を置いたレイアウトを `layouts/` に足すこと。
+新しいセットを作ったら、その全点を置いたレイアウトを `layouts/` に足すこと。`tilemap.py --unplaced` で確かめる。
 
 初回のみ（Python 3.14 を uv で。uv が無ければ先に[インストール手順](https://docs.astral.sh/uv/getting-started/installation/)どおりに入れる）: `uv python install 3.14 && uv venv --python 3.14 .venv && uv pip install --python .venv/bin/python -r requirements.txt`
 
@@ -94,7 +99,7 @@
 
 **変形は光源を一緒に動かす。** 陰影が変形軸について対称なものにしか使えない。
 川は使えるが、顔グラや城には使えない。`unit` にも使わない（`left` と `right` で装備の手前と奥が
-入れ替わる。`types/unit/SPEC.md`）。機械では検査していない。
+入れ替わる。`types/unit/SPEC.md`）。`unit` の派生は `validate.py` が落とす。顔グラや城は機械では検査していない。
 
 ## 新しい機械チェックを思いついたら、まず偽陽性を数える
 
@@ -107,7 +112,8 @@
 
 `tests/` から `assets/` の生きているタイルを読むと、そのタイルを描き直したときに
 テストが落ちる。実際に `river_v` の作り直しで落ちた。比較したい相手は
-`tests/fixtures/` に固定する。
+`tests/fixtures/` に固定する。`tests/test_no_live_assets.py` が、テストが `assets/` を読むと落とす。
+わざと出荷物を確かめるテストは、そのファイルの `ALLOWED` に理由を書く（2026-12-09）。
 
 ## 残っている課題は ISSUES.md にある
 
