@@ -4,14 +4,18 @@
     tools/tilemap.py                          # every tile asset, repeated 3x3
     tools/tilemap.py --repeat river_v --grid 4x4
     tools/tilemap.py --layout layouts/example.txt
+    tools/tilemap.py --type stand --repeat tree   # assets/stand の絵で（既定は tile）
     tools/tilemap.py --unplaced               # どのレイアウトにも置かれていないタイル（CLAUDE.md: 全点をレイアウトに置く）
 
 A layout file is whitespace-separated tile names, one map row per line. `.`
-leaves a cell empty. Lines starting with `#` are comments.
+leaves a cell empty, and `a+b` stacks b over a in one cell. `a+b@nw` places only
+the nw quarter of b (nw, ne, sw, se: 8x8 of a 16px tile) where it is in the tile,
+which is how the edge tiles of a terrain are cut. Lines starting with `#` are comments.
 
     plain  plain  river_v   plain
     plain  plain  bridge_h  plain
     plain  plain  river_ne  river_h
+    plain  dirt+fringe_h@nw+fringe_h@ne  plain  plain
 
 This exists because the first river tile looked correct on its own and drew a
 dark band across every seam once it was stacked. `validate.py` and
@@ -37,9 +41,49 @@ from gridfile import REPO_ROOT, GridError, check, display, find_grids, load_pale
 
 from render import to_image
 
-TILE_DIR = REPO_ROOT / "assets" / "tile"
+ASSET_DIR = REPO_ROOT / "assets"
+TILE_DIR = ASSET_DIR / "tile"
 OUTPUT_DIR = REPO_ROOT / "build" / "tilemap"
 LAYOUT_DIR = REPO_ROOT / "layouts"
+QUARTERS = {"nw": (0, 0), "ne": (1, 0), "sw": (0, 1), "se": (1, 1)}
+
+
+def tile_dir_of(type_: str) -> Path:
+    """その型のタイルの置き場所（assets/<型>）。"""
+    path = ASSET_DIR / type_
+    if not path.is_dir():
+        raise SystemExit(f"error: no asset directory for type {type_!r}: {display(path)}")
+    return path
+
+
+def tile_names(tile_dir: Path) -> list[str]:
+    """tile_dir のタイルの名前。load_tile が探すのと同じ、相対パス（拡張子なし。入れ子なら set/rock_nw）。"""
+    return [p.relative_to(tile_dir).with_suffix("").as_posix() for p in find_grids(tile_dir)]
+
+
+def cell_layers(cell: str) -> list[tuple[str, str | None]]:
+    """レイアウトの 1 マスに重ねる (タイルの名前, 4 分の 1 の指定) を奥から手前へ。
+
+    ``a+b`` は b が手前。``b@nw`` は b の左上の 4 分の 1 だけを置く。指定が無ければ全体（None）。"""
+    layers: list[tuple[str, str | None]] = []
+    for part in cell.split("+"):
+        name, at, quarter = part.partition("@")
+        if not name or (at and quarter not in QUARTERS):
+            raise GridError(f"cell {cell!r}: {part!r} is not 'tile' or 'tile@{{{'|'.join(QUARTERS)}}}'")
+        layers.append((name, quarter if at else None))
+    return layers
+
+
+def quarter_of(image: Image.Image, quarter: str | None, name: str) -> tuple[Image.Image, tuple[int, int]]:
+    """(置く絵, タイルの中の左上の位置)。"""
+    if quarter is None:
+        return image, (0, 0)
+    if image.width % 2 or image.height % 2:
+        raise GridError(f"{name}@{quarter}: {image.width}x{image.height} cannot be cut into quarters")
+    column, row = QUARTERS[quarter]
+    w, h = image.width // 2, image.height // 2
+    left, top = column * w, row * h
+    return image.crop((left, top, left + w, top + h)), (left, top)
 
 
 def load_tile(name: str | Path, palette, tile_dir: Path = TILE_DIR) -> Image.Image:
@@ -54,16 +98,18 @@ def load_tile(name: str | Path, palette, tile_dir: Path = TILE_DIR) -> Image.Ima
 def compose(
     layout: list[list[str | None]], palette, scale: int, tile_dir: Path = TILE_DIR
 ) -> Image.Image:
-    images = {name: load_tile(name, palette, tile_dir) for row in layout for name in row if name}
+    cells = {cell: cell_layers(cell) for row in layout for cell in row if cell}
+    images = {name: load_tile(name, palette, tile_dir).convert("RGBA") for layers in cells.values() for name, _ in layers}
     if not images:
         raise GridError("layout has no tiles in it")
     cell_w = max(image.width for image in images.values())
     cell_h = max(image.height for image in images.values())
     canvas = Image.new("RGBA", (len(layout[0]) * cell_w, len(layout) * cell_h))
     for y, row in enumerate(layout):
-        for x, name in enumerate(row):
-            if name:
-                canvas.paste(images[name], (x * cell_w, y * cell_h))
+        for x, cell in enumerate(row):
+            for name, quarter in cells[cell] if cell else ():
+                piece, (left, top) = quarter_of(images[name], quarter, name)
+                canvas.alpha_composite(piece, (x * cell_w + left, y * cell_h + top))
     if scale != 1:
         canvas = canvas.resize((canvas.width * scale, canvas.height * scale), Image.NEAREST)
     return canvas
@@ -84,20 +130,21 @@ def read_layout(path: Path) -> list[list[str | None]]:
     return rows
 
 
-def unplaced(tile_dir: Path = TILE_DIR, layout_dir: Path = LAYOUT_DIR) -> list[str]:
+def unplaced(tile_dir: Path, layout_dir: Path) -> list[str]:
     """どのレイアウト（layout_dir/*.txt）にも置かれていないタイルの名前（名前順）。
 
-    名前は load_tile がレイアウトのセルから探すのと同じ、tile_dir からの相対パス（拡張子なし。入れ子なら set/rock_nw）。
+    重ねたタイル（``a+b``）も、4 分の 1 だけ置いたタイル（``b@nw``）も、置かれているとみなす。
     layout_dir が無いときは止める（全部を「置かれていない」と言わない）。"""
     if not layout_dir.is_dir():
         raise SystemExit(f"error: no layout directory: {layout_dir}")
-    placed = {cell for path in sorted(layout_dir.glob("*.txt")) for row in read_layout(path) for cell in row if cell}
-    names = (p.relative_to(tile_dir).with_suffix("").as_posix() for p in find_grids(tile_dir))
-    return sorted(name for name in names if name not in placed)
+    placed = {name for path in sorted(layout_dir.glob("*.txt")) for row in read_layout(path) for cell in row if cell
+              for name, _ in cell_layers(cell)}
+    return sorted(name for name in tile_names(tile_dir) if name not in placed)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--type", default="tile", help="タイルの型。assets/<型> を読む (default: tile)")
     parser.add_argument("--repeat", help="tile name to lay out on its own")
     parser.add_argument("--layout", type=Path, help="layout file")
     parser.add_argument("--grid", default="3x3", help="columns x rows for --repeat (default: 3x3)")
@@ -108,10 +155,15 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.repeat and args.layout:
         raise SystemExit("error: use --repeat or --layout, not both")
+    tile_dir = tile_dir_of(args.type)
     if args.unplaced:
         if args.repeat or args.layout:
             raise SystemExit("error: use --unplaced on its own")
-        names = unplaced()
+        try:
+            names = unplaced(tile_dir, LAYOUT_DIR)
+        except GridError as exc:
+            print(f"FAIL {exc}", file=sys.stderr)
+            return 2
         for name in names:
             print(f"unplaced {name}")
         print(f"\n{len(names)} tile(s) in no layout under {display(LAYOUT_DIR)}" if names else "every tile is in a layout")
@@ -134,17 +186,18 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(f"error: --grid {args.grid!r} is not 'CxR'") from None
         if columns < 1 or rows < 1:
             raise SystemExit("error: --grid must be positive")
-        names = [args.repeat] if args.repeat else [p.stem for p in find_grids(TILE_DIR)]
+        names = [args.repeat] if args.repeat else tile_names(tile_dir)
         jobs = [(name, [[name] * columns for _ in range(rows)]) for name in names]
 
     args.outdir.mkdir(parents=True, exist_ok=True)
     for name, layout in jobs:
         try:
-            sheet = compose(layout, palette, args.scale)
+            sheet = compose(layout, palette, args.scale, tile_dir)
         except GridError as exc:
             print(f"FAIL {exc}", file=sys.stderr)
             return 1
         destination = args.outdir / f"{name}_tiled.png"
+        destination.parent.mkdir(parents=True, exist_ok=True)  # 入れ子のタイル（set/rock_nw）
         sheet.save(destination)
         print(f"ok   {name} -> {display(destination)}")
     return 0
