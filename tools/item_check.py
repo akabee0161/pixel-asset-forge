@@ -33,10 +33,10 @@ class ItemCheckError(Exception):
 
 def load_not_symmetric(path: Path) -> dict[str, str]:
     """対称でなくてよい item の名前 -> 理由。表が無ければ空。"""
-    if not path.exists():
-        return {}
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
     except (OSError, ValueError) as exc:
         raise GridError(f"{path}: 読めない: {exc}") from None
     if not isinstance(data, dict):

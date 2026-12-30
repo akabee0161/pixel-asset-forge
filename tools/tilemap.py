@@ -4,7 +4,7 @@
     tools/tilemap.py                          # every tile asset, repeated 3x3
     tools/tilemap.py --repeat river_v --grid 4x4
     tools/tilemap.py --layout layouts/example.txt
-    tools/tilemap.py --type stand --repeat tree   # assets/stand の絵で（既定は tile）
+    tools/tilemap.py --type item --repeat chest   # assets/item の絵で（既定は tile）
     tools/tilemap.py --unplaced               # どのレイアウトにも置かれていないタイル（CLAUDE.md: 全点をレイアウトに置く）
 
 A layout file is whitespace-separated tile names, one map row per line. `.`

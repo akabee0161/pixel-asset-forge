@@ -219,6 +219,22 @@ class TouchOkTest(unittest.TestCase):
         self.assertEqual(len(hard), 1)
         self.assertIn("fin / mesh", hard[0])
 
+    def test_a_listed_pair_does_not_cover_other_uses_of_the_same_swatches(self):
+        """例外は書いた用途の組だけ。同じ色見本を指す別の用途の組は、今までどおり報告する。"""
+        swatch_of = {**self.SWATCH_OF, "b_belly": "belly", "b_lip": "lip"}
+        ok = {frozenset(("a_belly", "a_lip"))}
+        other = grid_of(["bl", "bl"], "b=b_belly l=b_lip")
+        self.assertEqual(len(inspect(other, self.SWATCHES, swatch_of, ok, outline=INK)[0]), 1)
+        both = grid_of(["blBL", "bl.."], "b=a_belly l=a_lip B=b_belly L=b_lip")
+        hard, _ = inspect(both, self.SWATCHES, swatch_of, ok, outline=INK)
+        self.assertEqual(len(hard), 1)
+        self.assertIn("2px, first at (1,0)", hard[0])  # 表にある組の接し方は数に入れない
+
+    def test_a_table_that_cannot_be_read_is_not_an_absent_table(self):
+        with mock.patch.object(Path, "read_text", side_effect=PermissionError("denied")):
+            with self.assertRaises(GridError):
+                load_touch_ok(self.dir / "locked.json", self.SWATCH_OF)
+
     def test_load_reads_pairs_of_use_names(self):
         path = self.write_table('{"a_belly+a_lip": "口は腹から続く"}')
         self.assertEqual(load_touch_ok(path, self.SWATCH_OF), {frozenset(("a_belly", "a_lip"))})

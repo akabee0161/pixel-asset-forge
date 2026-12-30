@@ -58,10 +58,10 @@ DEFAULT_TOUCH_OK = Path(__file__).resolve().parent.parent / "checks" / "colour_t
 
 def load_touch_ok(path: Path, uses) -> set[frozenset[str]]:
     """見分けなくてよい組（用途の色の名前の組）。表が無ければ空。"""
-    if not path.exists():
-        return set()
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return set()
     except (OSError, ValueError) as exc:
         raise GridError(f"{path}: 読めない: {exc}") from None
     if not isinstance(data, dict):
@@ -150,6 +150,19 @@ def cell_name_grid(grid) -> list[list[str | None]]:
     ]
 
 
+def by_swatch(pairs, swatch_of: dict[str, str]) -> dict[tuple[str, str], tuple[int, tuple[int, int]]]:
+    """用途の色の組（adjacent_pairs の形）を、色見本の組にまとめる。同じ色見本どうしは組でない。"""
+    merged: dict[tuple[str, str], tuple[int, tuple[int, int]]] = {}
+    for (one, two), (count, (x, y)) in pairs.items():
+        key = tuple(sorted((swatch_of[one], swatch_of[two])))
+        if key[0] == key[1]:
+            continue
+        total, (first_x, first_y) = merged.get(key, (0, (x, y)))
+        first_y, first_x = min((first_y, first_x), (y, x))
+        merged[key] = (total + count, (first_x, first_y))
+    return merged
+
+
 def swatch_view(pal) -> tuple[dict[str, tuple[int, int, int]], dict[str, str]]:
     """(swatch name -> rgb, use name -> swatch name) for ``inspect``."""
     return dict(pal.swatches), {name: use.swatch for name, use in pal.uses.items()}
@@ -163,22 +176,20 @@ def inspect(grid, palette: dict[str, tuple[int, int, int]], swatch_of: dict[str,
     measured as their swatches, and ``palette`` holds swatches: two uses of one
     swatch touching are the same colour on purpose, not a pair to tell apart.
 
-    ``touch_ok`` は見分けなくてよい組（用途の色の名前の組。load_touch_ok）。
-    測るのは色見本の段なので、組は色見本の組に直して照らす。
+    ``touch_ok`` は見分けなくてよい組（用途の色の名前の組。load_touch_ok）。色見本に直す前に
+    用途の名前で照らすので、同じ色見本を指す別の用途の組までは許さない。
     ``outline`` は輪郭とみなす名前（``palette`` のキー。outline_swatches）。渡し忘れると輪郭が
     ゆるい基準で黙って通るので、省けない。
     """
     labs = {name: rgb_to_lab(rgb) for name, rgb in palette.items()}
-    cells = cell_name_grid(grid)
+    pairs = {pair: found for pair, found in adjacent_pairs(cell_name_grid(grid)).items()
+             if frozenset(pair) not in touch_ok}
     if swatch_of is not None:
-        cells = [[None if n is None else swatch_of[n] for n in row] for row in cells]
-        touch_ok = {frozenset(swatch_of.get(n, n) for n in pair) for pair in touch_ok}
+        pairs = by_swatch(pairs, swatch_of)
 
     hard: list[str] = []
     warn: list[str] = []
-    for (one, two), (count, (x, y)) in sorted(adjacent_pairs(cells).items()):
-        if frozenset((one, two)) in touch_ok:
-            continue
+    for (one, two), (count, (x, y)) in sorted(pairs.items()):
         lab_one, lab_two = labs[one], labs[two]
         if has_lightness_edge(lab_one, lab_two):
             continue

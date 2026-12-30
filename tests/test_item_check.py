@@ -108,6 +108,11 @@ class ItemCheckTest(unittest.TestCase):
                     load_not_symmetric(table)
                 self.assertEqual(self.run_main("--not-symmetric", table)[0], 2)
 
+    def test_a_table_that_cannot_be_read_is_not_an_absent_table(self):
+        with mock.patch.object(Path, "read_text", side_effect=PermissionError("denied")):
+            with self.assertRaises(GridError):
+                load_not_symmetric(self.dir / "locked.json")
+
     def test_undecodable_file_is_an_input_error_and_the_rest_is_still_checked(self):
         undecodable = self.dir / "undecodable.txt"
         undecodable.write_bytes(b"\xff\xfe\n")
