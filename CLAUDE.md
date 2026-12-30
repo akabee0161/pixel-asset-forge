@@ -52,7 +52,7 @@
 .venv/bin/python tools/tilemap.py             # tile を 3x3 で並べる（継ぎ目の確認）
 .venv/bin/python tools/tilemap.py --unplaced  # どのレイアウトにも置かれていないタイル（あれば終了コード 1）
 .venv/bin/python tools/sheet.py sheets/roran.txt  # unit のシートとプレビューを出す
-.venv/bin/python tools/sheet_gif.py sheets/roran.txt  # unit の動きを状態ごとの GIF にする（README 2.7）
+.venv/bin/python tools/sheet_gif.py sheets/roran.txt  # unit の動きを状態ごとの GIF にする（docs/guide.md 2.7）
 .venv/bin/python tools/item_check.py          # item の長い持ち物の形が軸 x+y=15 で左右対称か
 .venv/bin/python tools/tip_check.py --items checks/items.json  # item のアイコンの刃・鏃の先端が決まり1〜5（types/item/SPEC.md）に合うか。刃の文字は checks/items.json に書く
 .venv/bin/python tools/unit_rules.py checks/roran.json  # unit の方針の確認をまとめて走らせる（設定は checks/<ユニット>.json、例外に無い失敗で終了 1）
@@ -71,7 +71,7 @@
 .venv/bin/python tools/unit_picker.py PICKER.json --out build/picker/roran.html  # unit の部品の案を組み合わせて選ぶページ（CP1 で必須。設定の形は tools/unit_picker.py の docstring）
 .venv/bin/python tools/sets.py                # 16px の部品を組んで物を出す（build/sets/）
 .venv/bin/python tools/contact_sheet.py       # build/contact_sheet.png
-.venv/bin/python tools/export.py MAP DEST     # 対応表どおりにゲームへ書き出す（README 2.10）
+.venv/bin/python tools/export.py MAP DEST     # 対応表どおりにゲームへ書き出す（docs/guide.md 2.10）
 .venv/bin/python tools/face_down.py IMG N OUT_PREFIX  # 拡大されたドット絵の顔を N 升に戻す
 .venv/bin/python tools/present.py OUT.png A.txt B.txt --ref face.png  # 案を並べて見せる画像
 .venv/bin/python -m unittest discover -s tests  # tools/ を触ったとき
@@ -167,7 +167,7 @@
 
 作業中に見つけて直していないものは `ISSUES.md` にまとめてある。
 **新しく見つけたらそこに足すこと。** 報告して終わりにしない。直したら行ごと消す。
-README は「リポジトリの使い方」を書く場所なので、課題を書かない。
+README と docs/guide.md は「リポジトリの使い方」を書く場所なので、課題を書かない。
 （将来は GitHub Issues に移す予定。今は件数が多いのでローカルで管理している）
 
 ## 部品・設定の名前にキャラクターの名前を使わない（2026-11-25 依頼者）
