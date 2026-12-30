@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 from gridfile import GridError  # noqa: E402
-from palette import load  # noqa: E402
+from palette import load, type_names  # noqa: E402
 
 
 def _write(root: Path, rel: str, data) -> None:
@@ -27,7 +27,10 @@ class PaletteLoadTest(unittest.TestCase):
     def setUp(self) -> None:
         self._tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self._tmp.cleanup)
-        self.root = Path(self._tmp.name)
+        self.root = Path(self._tmp.name) / "palette"
+        self.types = Path(self._tmp.name) / "types"
+        for name in ("unit", "tile", "fish"):
+            (self.types / name).mkdir(parents=True)
         _write(self.root, "swatches.json", {
             "stone_hi": {"hex": "#dfe3ea", "note": "明るい石"},
             "ink": {"hex": "#101018", "note": "輪郭"},
@@ -45,7 +48,7 @@ class PaletteLoadTest(unittest.TestCase):
 
     def test_loads_uses_with_swatch_values(self) -> None:
         _write(self.root, "uses/unit.json", {"weapon_blade_hi": self.use()})
-        p = load(self.root)
+        p = load(self.root, self.types)
         self.assertEqual(p.rgb("weapon_blade_hi"), (0xDF, 0xE3, 0xEA))
         self.assertEqual(p.kind_of("weapon_blade_hi"), "blade")
         with self.assertRaises(KeyError):
@@ -55,14 +58,14 @@ class PaletteLoadTest(unittest.TestCase):
         _write(self.root, "uses/common.json", {"outline": self.use("ink", "outline")})
         _write(self.root, "uses/unit.json", {"unit_blade": self.use()})
         _write(self.root, "uses/tile.json", {"tile_blade": self.use()})
-        p = load(self.root)
+        p = load(self.root, self.types)
         self.assertEqual(p.names_of_kind("blade", type="unit"), frozenset({"unit_blade"}))
         self.assertEqual(p.names_of_kind("blade"), frozenset({"unit_blade", "tile_blade"}))
         self.assertEqual(p.allowed("unit"), frozenset({"outline", "unit_blade"}))
 
     def assertRejects(self, *needles: str) -> None:
         with self.assertRaises(GridError) as cm:
-            load(self.root)
+            load(self.root, self.types)
         for n in needles:
             self.assertIn(n, str(cm.exception))
 
@@ -133,6 +136,67 @@ class PaletteLoadTest(unittest.TestCase):
     def test_rejects_unknown_type_file(self) -> None:
         _write(self.root, "uses/foo.json", {})
         self.assertRejects("foo.json")
+
+    def test_types_come_from_the_folders(self) -> None:
+        (self.types / "README.md").write_text("ファイルは型ではない", encoding="utf-8")
+        self.assertEqual(type_names(self.types), ("common", "fish", "tile", "unit"))
+        _write(self.root, "uses/scene.json", {"scene_reed": self.use()})
+        self.assertRejects("uses/scene.json", "'scene'", "fish, tile, unit")
+        (self.types / "scene").mkdir()
+        p = load(self.root, self.types)
+        self.assertIn("scene_reed", p.allowed("scene"))
+        self.assertNotIn("scene_reed", p.allowed("tile"))
+
+    def test_common_is_a_type_without_a_folder(self) -> None:
+        _write(self.root, "uses/common.json", {"contour": self.use("ink", "outline")})
+        self.assertIn("contour", load(self.root, self.types).allowed("unit"))
+
+    def test_loads_swatches_and_uses_split_into_files(self) -> None:
+        _write(self.root, "swatches/turtle.json", {"turtle_olive": {"hex": "#6f7a52", "note": "甲"}})
+        _write(self.root, "uses/fish.json", {})
+        _write(self.root, "uses/fish/turtle.json", {"turtle_shell": self.use("turtle_olive")})
+        p = load(self.root, self.types)
+        self.assertEqual(p.rgb("turtle_shell"), (0x6F, 0x7A, 0x52))
+        self.assertEqual(p.uses["turtle_shell"].type, "fish")
+        self.assertIn("turtle_shell", p.allowed("fish"))
+
+    def test_uses_may_exist_only_as_split_files(self) -> None:
+        _write(self.root, "uses/fish/a.json", {"x": self.use()})
+        self.assertIn("x", load(self.root, self.types).allowed("fish"))
+
+    def test_rejects_swatch_duplicated_between_main_file_and_split_file(self) -> None:
+        _write(self.root, "swatches/a.json", {"ink": {"hex": "#000000", "note": "n"}})
+        _write(self.root, "uses/unit.json", {})
+        self.assertRejects("swatches.json", "swatches/a.json", "ink")
+
+    def test_rejects_swatch_duplicated_between_split_files(self) -> None:
+        for name in ("a", "b"):
+            _write(self.root, f"swatches/{name}.json", {"x": {"hex": "#000000", "note": "n"}})
+        _write(self.root, "uses/unit.json", {})
+        self.assertRejects("swatches/a.json", "swatches/b.json", "'x'")
+
+    def test_rejects_use_duplicated_between_type_file_and_split_file(self) -> None:
+        _write(self.root, "uses/fish.json", {"dup": self.use()})
+        _write(self.root, "uses/fish/a.json", {"dup": self.use()})
+        self.assertRejects("uses/fish.json", "uses/fish/a.json", "dup")
+
+    def test_rejects_unknown_type_folder(self) -> None:
+        _write(self.root, "uses/unit.json", {})
+        _write(self.root, "uses/foo/a.json", {})
+        self.assertRejects("uses/foo")
+
+    def test_errors_in_split_files_name_the_folder(self) -> None:
+        # 色見本と用途の色のファイルは同じ名前（<ID>.json）になるので、フォルダまで出さないと区別できない
+        _write(self.root, "uses/unit.json", {})
+        _write(self.root, "swatches/a.json", {"x": {"hex": "#000000"}})
+        self.assertRejects("swatches/a.json", "'x'", "note")
+        _write(self.root, "swatches/a.json", {})
+        _write(self.root, "uses/fish/a.json", {"x": {"swatch": "ink", "note": "n"}})
+        self.assertRejects("uses/fish/a.json", "'x'", "kind")
+        _write(self.root, "uses/fish/a.json", [])
+        self.assertRejects("uses/fish/a.json", "オブジェクト")
+        (self.root / "uses/fish/a.json").write_text("{", encoding="utf-8")
+        self.assertRejects("uses/fish/a.json", "JSON")
 
 
 if __name__ == "__main__":

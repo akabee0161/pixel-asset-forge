@@ -42,9 +42,9 @@ from check_colors import (
     OTHER_WARN,
     OUTLINE_HARD,
     OUTLINE_WARN,
-    OUTLINE_NAMES,
     delta_e,
     has_lightness_edge,
+    outline_swatches,
     rgb_to_lab,
 )
 
@@ -61,11 +61,10 @@ def resolve(colour: str, palette: dict[str, tuple[int, int, int]]) -> tuple[int,
 
 
 def is_outline(colour: str) -> bool:
-    """色見本が輪郭（OUTLINE_NAMES）の色か。用途の色は、指す色見本で判定する。"""
-    if colour in OUTLINE_NAMES:
-        return True
-    use = palette_mod.load().uses.get(colour)
-    return use is not None and use.swatch in OUTLINE_NAMES
+    """輪郭の色見本（check_colors.outline_swatches）か、それを指す用途の色か。"""
+    pal = palette_mod.load()
+    use = pal.uses.get(colour)
+    return (use.swatch if use else colour) in outline_swatches(pal)
 
 
 def verdict(one: str, two: str, palette: dict[str, tuple[int, int, int]]) -> tuple[str, float]:

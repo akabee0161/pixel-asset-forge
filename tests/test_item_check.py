@@ -7,12 +7,14 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
-from gridfile import parse  # noqa: E402
-from item_check import asymmetric, main  # noqa: E402
+import item_check  # noqa: E402
+from gridfile import GridError, parse  # noqa: E402
+from item_check import asymmetric, load_not_symmetric, main  # noqa: E402
 
 
 def item_text(pixels: set[tuple[int, int]], kind: str = "item", size: str = "16x16") -> str:
@@ -39,7 +41,7 @@ class ItemCheckTest(unittest.TestCase):
         path.write_text(text, encoding="utf-8")
         return path
 
-    def run_main(self, *paths: Path) -> tuple[int, str]:
+    def run_main(self, *paths: Path | str) -> tuple[int, str]:
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
             code = main([str(p) for p in paths])
@@ -71,9 +73,45 @@ class ItemCheckTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("FAIL bad.txt", out)
 
-    def test_square_but_not_16_is_an_input_error(self):
-        path = self.write("a.txt", item_text(set(), size="8x8"))  # 軸 x+y=15 は 16x16 の対角線
-        self.assertEqual(self.run_main(path)[0], 2)
+    def test_32_square_symmetric_passes(self):
+        pixels = {(x, 31 - x) for x in range(2, 30)}
+        self.assertEqual(asymmetric(parse(self.write("a.txt", item_text(pixels, size="32x32")))), [])
+
+    def test_32_square_folds_on_its_own_axis(self):
+        path = self.write("a.txt", item_text({(x, 31 - x) for x in range(2, 30)} | {(5, 5)}, size="32x32"))
+        code, out = self.run_main(path)
+        self.assertEqual(code, 1)
+        self.assertIn("x+y=31", out)
+        self.assertIn("(5,5)", out)
+
+    def test_the_default_run_skips_the_listed_names(self):
+        self.write("chest.txt", item_text({(4, 4)}))
+        self.write("sword.txt", item_text(SYMMETRIC))
+        table = self.write("table.json", '{"chest": "正面向き"}')
+        empty = self.write("empty.json", "{}")
+        with mock.patch.object(item_check, "ITEM_DIR", self.dir):
+            code, out = self.run_main("--not-symmetric", table)
+            self.assertEqual((code, "chest" in out, "sword" in out), (0, False, True))
+            self.assertEqual(self.run_main("--not-symmetric", empty)[0], 1)
+
+    def test_a_listed_name_is_checked_when_given(self):
+        chest = self.write("chest.txt", item_text({(4, 4)}))
+        table = self.write("table.json", '{"chest": "正面向き"}')
+        self.assertEqual(self.run_main(chest, "--not-symmetric", table)[0], 1)
+
+    def test_the_table_needs_a_reason_and_may_be_absent(self):
+        self.assertEqual(load_not_symmetric(self.dir / "none.json"), {})
+        for text in ('{"chest": ""}', '{"chest": 1}', '["chest"]', '{"chest": '):
+            with self.subTest(text):
+                table = self.write("table.json", text)
+                with self.assertRaises(GridError):
+                    load_not_symmetric(table)
+                self.assertEqual(self.run_main("--not-symmetric", table)[0], 2)
+
+    def test_a_table_that_cannot_be_read_is_not_an_absent_table(self):
+        with mock.patch.object(Path, "read_text", side_effect=PermissionError("denied")):
+            with self.assertRaises(GridError):
+                load_not_symmetric(self.dir / "locked.json")
 
     def test_undecodable_file_is_an_input_error_and_the_rest_is_still_checked(self):
         undecodable = self.dir / "undecodable.txt"

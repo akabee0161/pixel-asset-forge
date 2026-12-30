@@ -46,14 +46,15 @@
 
 ```sh
 .venv/bin/python tools/validate.py            # 構造の検査（異常時は非ゼロ終了）
-.venv/bin/python tools/check_colors.py        # 隣接色の分離度（助言。hard failure のみ非ゼロ）
+.venv/bin/python tools/check_colors.py        # 隣接色の分離度（助言。hard failure のみ非ゼロ）。見分けなくてよい組は checks/colour_touch_ok.json に理由つきで書く
 .venv/bin/python tools/probe_colors.py a b    # 2色が区別できるか（描く前に使う）
 .venv/bin/python tools/render.py              # txt -> png（等倍と x8）
 .venv/bin/python tools/tilemap.py             # tile を 3x3 で並べる（継ぎ目の確認）
+.venv/bin/python tools/tilemap.py --type item --repeat chest  # tile でない型の絵を並べる（assets/<型>/ を読む）
 .venv/bin/python tools/tilemap.py --unplaced  # どのレイアウトにも置かれていないタイル（あれば終了コード 1）
 .venv/bin/python tools/sheet.py sheets/roran.txt  # unit のシートとプレビューを出す
 .venv/bin/python tools/sheet_gif.py sheets/roran.txt  # unit の動きを状態ごとの GIF にする（docs/guide.md 2.7）
-.venv/bin/python tools/item_check.py          # item の長い持ち物の形が軸 x+y=15 で左右対称か
+.venv/bin/python tools/item_check.py          # item の長い持ち物の形が軸 x+y=N-1（16px・32px）で左右対称か。対称でない物は checks/item_not_symmetric.json に理由つきで書く
 .venv/bin/python tools/tip_check.py --items checks/items.json  # item のアイコンの刃・鏃の先端が決まり1〜5（types/item/SPEC.md）に合うか。刃の文字は checks/items.json に書く
 .venv/bin/python tools/unit_rules.py checks/roran.json  # unit の方針の確認をまとめて走らせる（設定は checks/<ユニット>.json、例外に無い失敗で終了 1）
 .venv/bin/python tools/order_check.py checks/roran.json  # 承認された重なり順（ほかに blade_height・still_check・height_check・tip_check・part_chars・eye_check・part_outline・fist_check・head_cover_check・far_fist_check・grip_centre_check。どれも同じ引数。grip_centre_check は拳が柄の真ん中かを武器と拳の部品だけで見る）
@@ -77,7 +78,7 @@
 .venv/bin/python -m unittest discover -s tests  # tools/ を触ったとき
 ```
 
-`tilemap.py --layout layouts/{example,field,castle_interior,objects}.txt` でマップを組む。
+`tilemap.py --layout layouts/{example,field,castle_interior,objects}.txt` でマップを組む。1 マスに `a+b` で重ね（b が手前）、`a+b@nw` で b の左上の 4 分の 1 だけを置ける（`nw`・`ne`・`sw`・`se`）。
 新しいセットを作ったら、その全点を置いたレイアウトを `layouts/` に足すこと。`tilemap.py --unplaced` で確かめる。
 
 初回のみ（Python 3.14 を uv で。uv が無ければ先に[インストール手順](https://docs.astral.sh/uv/getting-started/installation/)どおりに入れる）: `uv python install 3.14 && uv venv --python 3.14 .venv && uv pip install --python .venv/bin/python -r requirements.txt`
@@ -96,7 +97,8 @@
 （size で宣言した行数ぶん続く）
 ```
 
-- `map` の値は `palette/uses/<型>.json` か `common.json` の用途の色の名前。色は必ずここ経由で参照する（用途の色が色見本 `palette/swatches.json` と種類 `palette/kinds.json` を指す。README 2.1）。
+- 型は `types/<型>/` のフォルダで決まる。型を足すときに道具のコードは直さない（型を足してよいかは「勝手に決めないこと」）。
+- `map` の値は `palette/uses/<型>.json` か `common.json` の用途の色の名前。色は必ずここ経由で参照する（用途の色が色見本 `palette/swatches.json` と種類 `palette/kinds.json` を指す。docs/guide.md 2.1）。色のファイルは `palette/swatches/*.json`・`palette/uses/<型>/*.json` にも分けて置ける（中身の形は同じ。名前の重複は落ちる）。
 - 用途の色を足すときは、種類と説明を書く。武器の部品は輪郭と刃・武器の種類（盾の部品は輪郭と盾の種類）だけで塗り、それ以外の部品は刃・武器・盾の種類を使わない（`validate.py` が落とす）。
 - `.` は背景。`bg` は `transparent` / `#rrggbb` / `gradient:#rrggbb->#rrggbb`。
 - `# max_colors: N` を書くと使用色数の上限が検査される（任意）。
@@ -179,7 +181,7 @@ README と docs/guide.md は「リポジトリの使い方」を書く場所な�
 
 `docs/HANDOFF.md` の「3. 未確定のこと」を参照。
 
-**確定済み:** 解像度は `face` = 32x32、`item` = 16x16、`tile` = 16x16、`unit` = 32x32。
+**確定済み:** 解像度は `face` = 32x32、`item` = 16x16（役割アイコンは 32x32 でもよい）、`tile` = 16x16、`unit` = 32x32。
 `tile` はシームレス（全周に輪郭を回さない）。
 `unit` は足元 y=30・左右中央・背丈24〜26px で、シート定義は `sheets/` に置く
 （`assets/` の下に置くと `validate.py` / `render.py` がグリッドとして読んで落ちる）。

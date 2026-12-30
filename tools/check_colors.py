@@ -20,10 +20,14 @@ on a gradient is not checked against its backdrop.
 Not implemented, and deliberately: a "lone pixel shouting against its
 neighbours" check. It was tried and flagged every diagonal outline, because a
 diagonal outline pixel differs from all four of its neighbours by definition.
+
+見分けなくてよい色の組は checks/colour_touch_ok.json に書く（--touch-ok で差し替え。無ければ空）。
+キーは用途の色の名前 2 つを + でつないだもの、値は理由（必須）。表にある組は、接していても報告しない。
 """
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -46,8 +50,41 @@ OUTLINE_HARD, OUTLINE_WARN = 24.0, 30.0   # an outline exists to be an edge
 # check only speaks up for pairs approaching "literally the same colour".
 OTHER_HARD, OTHER_WARN = 6.0, 10.0
 
-# 輪郭の色見本の名前。check_colors は色見本の段で測る（用途の色 contour・eyepatch などは、この色見本を指す）
-OUTLINE_NAMES = {"outline"}
+# 輪郭とみなす用途の色の種類（palette/kinds.json）
+OUTLINE_KIND = "outline"
+
+DEFAULT_TOUCH_OK = Path(__file__).resolve().parent.parent / "checks" / "colour_touch_ok.json"
+
+
+def load_touch_ok(path: Path, uses) -> set[frozenset[str]]:
+    """見分けなくてよい組（用途の色の名前の組）。表が無ければ空。"""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return set()
+    except (OSError, ValueError) as exc:
+        raise GridError(f"{path}: 読めない: {exc}") from None
+    if not isinstance(data, dict):
+        raise GridError(f"{path}: 「用途の色+用途の色」をキーにしたオブジェクトである必要があります")
+    pairs: set[frozenset[str]] = set()
+    for key, reason in data.items():
+        names = key.split("+")
+        if len(names) != 2 or names[0] == names[1]:
+            raise GridError(f"{path}: {key!r} は違う 2 色を + でつないだ名前である必要があります")
+        unknown = [n for n in names if n not in uses]
+        if unknown:
+            raise GridError(f"{path}: {key!r} の {', '.join(unknown)} は用途の色にありません")
+        if not isinstance(reason, str) or not reason.strip():
+            raise GridError(f"{path}: {key!r} に理由（空でない文字列）がありません")
+        pairs.add(frozenset(names))
+    return pairs
+
+
+def outline_swatches(pal) -> frozenset[str]:
+    """輪郭の色見本。測るのは色見本の段なので、種類 outline の用途の色が指す色見本を集める。
+
+    名前を直に書かないので、ゲームが自分の輪郭の色を足しても、用途の色の種類を outline にするだけで厳しい基準になる。"""
+    return frozenset(pal.uses[name].swatch for name in pal.names_of_kind(OUTLINE_KIND))
 
 
 def _linear(channel: int) -> float:
@@ -113,31 +150,51 @@ def cell_name_grid(grid) -> list[list[str | None]]:
     ]
 
 
+def by_swatch(pairs, swatch_of: dict[str, str]) -> dict[tuple[str, str], tuple[int, tuple[int, int]]]:
+    """用途の色の組（adjacent_pairs の形）を、色見本の組にまとめる。同じ色見本どうしは組でない。"""
+    merged: dict[tuple[str, str], tuple[int, tuple[int, int]]] = {}
+    for (one, two), (count, (x, y)) in pairs.items():
+        key = tuple(sorted((swatch_of[one], swatch_of[two])))
+        if key[0] == key[1]:
+            continue
+        total, (first_x, first_y) = merged.get(key, (0, (x, y)))
+        first_y, first_x = min((first_y, first_x), (y, x))
+        merged[key] = (total + count, (first_x, first_y))
+    return merged
+
+
 def swatch_view(pal) -> tuple[dict[str, tuple[int, int, int]], dict[str, str]]:
     """(swatch name -> rgb, use name -> swatch name) for ``inspect``."""
     return dict(pal.swatches), {name: use.swatch for name, use in pal.uses.items()}
 
 
-def inspect(grid, palette: dict[str, tuple[int, int, int]], swatch_of: dict[str, str] | None = None):
+def inspect(grid, palette: dict[str, tuple[int, int, int]], swatch_of: dict[str, str] | None = None,
+            touch_ok=frozenset(), *, outline: frozenset[str]):
     """Return (hard failures, warnings) as message lists.
 
     With ``swatch_of`` (use name -> swatch name) the grid's use colours are
     measured as their swatches, and ``palette`` holds swatches: two uses of one
     swatch touching are the same colour on purpose, not a pair to tell apart.
+
+    ``touch_ok`` は見分けなくてよい組（用途の色の名前の組。load_touch_ok）。色見本に直す前に
+    用途の名前で照らすので、同じ色見本を指す別の用途の組までは許さない。
+    ``outline`` は輪郭とみなす名前（``palette`` のキー。outline_swatches）。渡し忘れると輪郭が
+    ゆるい基準で黙って通るので、省けない。
     """
     labs = {name: rgb_to_lab(rgb) for name, rgb in palette.items()}
-    cells = cell_name_grid(grid)
+    pairs = {pair: found for pair, found in adjacent_pairs(cell_name_grid(grid)).items()
+             if frozenset(pair) not in touch_ok}
     if swatch_of is not None:
-        cells = [[None if n is None else swatch_of[n] for n in row] for row in cells]
+        pairs = by_swatch(pairs, swatch_of)
 
     hard: list[str] = []
     warn: list[str] = []
-    for (one, two), (count, (x, y)) in sorted(adjacent_pairs(cells).items()):
+    for (one, two), (count, (x, y)) in sorted(pairs.items()):
         lab_one, lab_two = labs[one], labs[two]
         if has_lightness_edge(lab_one, lab_two):
             continue
         distance = delta_e(lab_one, lab_two)
-        is_outline = bool({one, two} & OUTLINE_NAMES)
+        is_outline = bool({one, two} & outline)
         hard_floor, warn_floor = (OUTLINE_HARD, OUTLINE_WARN) if is_outline else (OTHER_HARD, OTHER_WARN)
         if distance >= warn_floor:
             continue
@@ -152,12 +209,16 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("targets", nargs="*", type=Path, help="grid files or directories (default: assets/, references and bases)")
     parser.add_argument("-q", "--quiet", action="store_true", help="only report grids with something to say")
+    parser.add_argument("--touch-ok", type=Path, default=DEFAULT_TOUCH_OK,
+                        help="見分けなくてよい色の組の表（既定 checks/colour_touch_ok.json）")
     args = parser.parse_args(argv)
 
     try:
         pal = palette_mod.load()
         palette = {name: pal.rgb(name) for name in pal.uses}  # what validate.py checks the map against
         swatches, swatch_of = swatch_view(pal)
+        outline = outline_swatches(pal)
+        touch_ok = load_touch_ok(args.touch_ok, pal.uses)
     except GridError as exc:
         print(f"FAIL {exc}", file=sys.stderr)
         return 2
@@ -177,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"skip {rel}: does not pass validate.py yet", file=sys.stderr)
             continue
 
-        hard, warn = inspect(grid, swatches, swatch_of)
+        hard, warn = inspect(grid, swatches, swatch_of, touch_ok, outline=outline)
         if hard:
             failed += 1
             print(f"FAIL {rel}", file=sys.stderr)
