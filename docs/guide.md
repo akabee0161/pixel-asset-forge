@@ -73,7 +73,7 @@ cat assets/item/chest.txt
 
 | 行 | 意味 |
 |---|---|
-| `# type: item` | アセットの種類（`face` / `item` / `tile` / `unit`） |
+| `# type: item` | アセットの種類（`face` / `item` / `tile` / `unit`。`types/` のフォルダの名前） |
 | `# size: 16x16` | 幅×高さ。この後に16文字×16行が続く約束 |
 | `# light: upper-left` | 光源の向き。**ツールは使わない。描き手への約束**で、明るい色を左上に置く |
 | `# bg: transparent` | `.` の塗り方。`transparent` / `#rrggbb` / `gradient:#rrggbb->#rrggbb` |
@@ -103,6 +103,9 @@ cat assets/item/chest.txt
 確認の道具は色の名前から物を推測せず、種類（`kinds.json`）を読んで見分ける。
 
 ファイルに RGB を直接書かないので、`swatches.json` の値を直せばその色を使う全アセットが変わる。
+色のファイルは、アセットごとに分けて置いてもよい（`palette/swatches/*.json` と `palette/uses/<型>/*.json`。中身の形は同じ）。
+同じ名前を 2 か所に書くと、両方のファイル名を出して止まる。型の名前は `types/<型>/` のフォルダから決まるので、
+フォルダの無い型の `uses/<型>.json` も止まる。
 色見本を増やしたいときは `swatches.json` に足す（[2.6](#26-色を検査する) の手順で測ってから）。
 用途の色を足すときは、種類と説明を必ず書く。
 古い色の名前で書かれたグリッドを用途の色へ移すには `tools/palette_migrate.py` を使う
@@ -178,6 +181,17 @@ cat assets/tile/river_nw.txt
 `layouts/field.txt` はタイル名を空白区切りで並べたテキストで、1行がマップの1行になる
 （`.` は空白、`#` はコメント）。`build/tilemap/field_tiled.png` を開くと草原のマップが見える。
 
+1 マスに何枚か重ねるときは `+` でつなぐ。左が奥、右が手前になる。`@` を付けると、その絵の 4 分の 1（16px のタイルなら 8×8）だけを、
+同じ位置に置く。
+
+| 書き方 | 置かれるもの |
+|---|---|
+| `plain+chest` | `plain` の上に `chest` |
+| `plain+edge@nw` | `plain` の上に、`edge` の左上の 4 分の 1 だけ |
+| `plain+edge@nw+corner@ne` | 左上は `edge`、右上は `corner`、下半分は `plain` |
+
+`tile` 以外の型の絵は `--type <型>` で並べる（`assets/<型>/` を読む）。
+
 **1枚を敷き詰める：**
 
 ```sh
@@ -206,7 +220,13 @@ tile の目視は次の3通りで行う。**どれも機械チェックが無い
 ```
 
 隣り合う2色が見分けられるかを測る。明度の差が十分なら合格、無ければ色の距離 ΔE（0 なら同じ色）で判定する。
-現在は `knight` の瞳孔と輪郭が同じ色だという指摘が1件出る（[`ISSUES.md`](../ISSUES.md) にある既知の課題）。
+今の全アセットでは指摘は 0 件である。輪郭と接する色には厳しい基準を使う（輪郭とは、種類が `outline` の用途の色のこと）。
+
+つながって見えてよい 2 色は、`checks/colour_touch_ok.json` に理由と一緒に書くと報告されなくなる（ファイルは、最初に要るときに作る）。
+
+```json
+{"koi_belly+koi_lip": "口は腹から続くので、つながって見えてよい"}
+```
 
 **描く前に色の候補を測る：**
 
@@ -349,6 +369,7 @@ CLAUDE.md                  Claude が守る作業規約（AI 向け）
 ISSUES.md                  見つかっていて直していない課題
 palette/swatches.json      色見本 -> RGB（値を持つのはここだけ）
 palette/kinds.json         種類の一覧と説明（道具が種類で物を見分ける）
+palette/swatches/・palette/uses/<型>/  色見本と用途の色を、アセットごとのファイルに分けて置く場所（任意）
 palette/uses/<型>.json     用途の色 -> 色見本・種類・説明。絵の map はここの名前を書く（common.json は全型の輪郭）
 types/<type>/SPEC.md       型ごとの機械的な規約（寸法・構成・並び方）
 types/<type>/reference/    合格済みのお手本。絵柄はここで揃える（`unit` は `assets/unit/roran/` が手本）
@@ -356,7 +377,8 @@ types/unit/base/           unit の素体（男性・女性の各4方向）。�
 assets/<type>/<name>.txt   アセットの元テキスト（これが正）
 assets/part/<種類>/        unit の部品（素体抜き。compose.py が重ねてコマにする。2.7）
 compose/<unit>.json        unit の部品の組み立て方（compose.py が読む）
-checks/<unit>.json         unit の確認の設定（unit_rules.py が読む）。checks/items.json は item の先端の確認（tip_check.py --items）
+checks/<unit>.json         unit の確認の設定（unit_rules.py が読む）。checks/items.json は item の先端の確認（tip_check.py --items）、
+                           item_not_symmetric.json は左右対称でなくてよい item（item_check.py）、colour_touch_ok.json は見分けなくてよい色の組（check_colors.py）
 sheets/<unit>.txt          unit のシート定義
 sets/<物>.txt              物のセットの定義（16px の部品をどう組むか）
 layouts/<map>.txt          tilemap.py --layout に渡すマップ
@@ -486,7 +508,7 @@ Claude は自分が何を描いたか知っているので、そう見えてし�
 
 | | |
 |---|---|
-| **確定** | 解像度 `face` = 32x32、`item` = 16x16、`tile` = 16x16、`unit` = 32x32 |
+| **確定** | 解像度 `face` = 32x32、`item` = 16x16（役割アイコンは 32x32 でもよい）、`tile` = 16x16、`unit` = 32x32 |
 | **確定** | `tile` はシームレス。全周に輪郭を回さない |
 | **確定** | `unit` は足元 y=30・左右中央・背丈24〜26px。シート定義は `sheets/` に置く（`assets/` 不可） |
 | **未確定** | 目指す絵柄（「SFC世代相当」以上の指定はない） |
