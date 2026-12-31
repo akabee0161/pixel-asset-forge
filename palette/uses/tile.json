@@ -353,5 +353,50 @@
     "swatch": "stone_base",
     "kind": "object",
     "note": "井戸の石（中）"
+  },
+  "field_grasslt_hi": {
+    "swatch": "grasslt_hi",
+    "kind": "terrain",
+    "note": "草の葉（明）"
+  },
+  "field_grasslt_base": {
+    "swatch": "grasslt_base",
+    "kind": "terrain",
+    "note": "明るい草"
+  },
+  "field_grasslt_shadow": {
+    "swatch": "grasslt_shadow",
+    "kind": "terrain",
+    "note": "明るい草の葉（陰）"
+  },
+  "ground_mud_base": {
+    "swatch": "mud_base",
+    "kind": "terrain",
+    "note": "干潟の泥（中）"
+  },
+  "field_mudlt_base": {
+    "swatch": "mudlt_base",
+    "kind": "terrain",
+    "note": "濡れて暗い泥"
+  },
+  "ground_mud_shadow": {
+    "swatch": "mud_shadow",
+    "kind": "terrain",
+    "note": "干潟の泥（暗）"
+  },
+  "water_fresh_shore_shadow": {
+    "swatch": "fw_shore_shadow",
+    "kind": "terrain",
+    "note": "淡水の浅瀬の水（暗）"
+  },
+  "water_fresh_shore_hi": {
+    "swatch": "fw_shore_hi",
+    "kind": "terrain",
+    "note": "淡水の浅瀬の水（明）"
+  },
+  "field_blossom_pink": {
+    "swatch": "blossom_pink",
+    "kind": "plant",
+    "note": "桃色の花"
   }
 }

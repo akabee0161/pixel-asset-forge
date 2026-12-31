@@ -1,0 +1,157 @@
+{
+  "stand_broadleaf_ink": {
+    "swatch": "broadleaf_ink",
+    "kind": "plant",
+    "note": "広葉樹の葉の縁"
+  },
+  "stand_broadleaf_lit": {
+    "swatch": "broadleaf_lit",
+    "kind": "plant",
+    "note": "広葉樹の葉（日の当たる所）"
+  },
+  "stand_leaf_hi": {
+    "swatch": "leaf_hi",
+    "kind": "plant",
+    "note": "深い緑の明"
+  },
+  "stand_leaf_base": {
+    "swatch": "leaf_base",
+    "kind": "plant",
+    "note": "深い緑の中"
+  },
+  "stand_broadleaf_dark": {
+    "swatch": "broadleaf_dark",
+    "kind": "plant",
+    "note": "広葉樹の葉（陰）"
+  },
+  "stand_wood_shadow": {
+    "swatch": "wood_shadow",
+    "kind": "object",
+    "note": "木の茶の暗"
+  },
+  "stand_wood_dark": {
+    "swatch": "wood_dark",
+    "kind": "object",
+    "note": "木の茶の最暗"
+  },
+  "stand_wood_base": {
+    "swatch": "wood_base",
+    "kind": "object",
+    "note": "木の茶の中"
+  },
+  "stand_grass_shadow": {
+    "swatch": "grass_shadow",
+    "kind": "object",
+    "note": "草の緑の暗"
+  },
+  "stand_stone_dark": {
+    "swatch": "stone_dark",
+    "kind": "building",
+    "note": "冷たい灰の最暗"
+  },
+  "stand_stone_hi": {
+    "swatch": "stone_hi",
+    "kind": "building",
+    "note": "冷たい灰の明"
+  },
+  "stand_stone_base": {
+    "swatch": "stone_base",
+    "kind": "building",
+    "note": "冷たい灰の中"
+  },
+  "stand_stone_shadow": {
+    "swatch": "stone_shadow",
+    "kind": "building",
+    "note": "冷たい灰の暗"
+  },
+  "stand_stone_deep": {
+    "swatch": "stone_deep",
+    "kind": "building",
+    "note": "冷たい灰（暗と最暗の間）"
+  },
+  "stand_stone_mid": {
+    "swatch": "stone_mid",
+    "kind": "building",
+    "note": "冷たい灰（中と暗の間）"
+  },
+  "stand_stone_light": {
+    "swatch": "stone_light",
+    "kind": "building",
+    "note": "冷たい灰（明と中の間）"
+  },
+  "stand_gold_hi": {
+    "swatch": "gold_hi",
+    "kind": "object",
+    "note": "金色の明"
+  },
+  "stand_wood_hi": {
+    "swatch": "wood_hi",
+    "kind": "object",
+    "note": "木の茶の明"
+  },
+  "stand_walnut_shadow": {
+    "swatch": "walnut_shadow",
+    "kind": "building",
+    "note": "暗い木の茶"
+  },
+  "stand_steelblue_hi": {
+    "swatch": "steelblue_hi",
+    "kind": "building",
+    "note": "鋼の青の明"
+  },
+  "stand_cobalt_hi": {
+    "swatch": "cobalt_hi",
+    "kind": "building",
+    "note": "明るい空色"
+  },
+  "stand_roof_shadow": {
+    "swatch": "roof_shadow",
+    "kind": "building",
+    "note": "瓦の赤の暗"
+  },
+  "stand_crimson_base": {
+    "swatch": "crimson_base",
+    "kind": "building",
+    "note": "暗い赤"
+  },
+  "stand_roof_base": {
+    "swatch": "roof_base",
+    "kind": "building",
+    "note": "瓦の赤の中"
+  },
+  "stand_ember_base": {
+    "swatch": "ember_base",
+    "kind": "building",
+    "note": "赤"
+  },
+  "stand_grass_base": {
+    "swatch": "grass_base",
+    "kind": "building",
+    "note": "草の緑の中"
+  },
+  "stand_roof_hi": {
+    "swatch": "roof_hi",
+    "kind": "building",
+    "note": "瓦の赤の明"
+  },
+  "stand_rowan_hi": {
+    "swatch": "rowan_hi",
+    "kind": "building",
+    "note": "明るい木の茶"
+  },
+  "stand_grass_hi": {
+    "swatch": "grass_hi",
+    "kind": "building",
+    "note": "草の緑の明"
+  },
+  "stand_auburn_hi": {
+    "swatch": "auburn_hi",
+    "kind": "building",
+    "note": "明るい赤茶"
+  },
+  "stand_blossom_pink": {
+    "swatch": "blossom_pink",
+    "kind": "building",
+    "note": "桃色の花"
+  }
+}
