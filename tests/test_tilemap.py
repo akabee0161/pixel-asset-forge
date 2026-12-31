@@ -119,6 +119,95 @@ class ComposeTest(unittest.TestCase):
                 self.cell("odd@nw", Path(tmp))
 
 
+class StandTest(unittest.TestCase):
+    """マスからはみ出す物と人を、組んだ地面の上に、足もとの奥から順に描く。"""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.palette = load_palette()
+        self.grid("tile/floor", "tile", ["g" * 4] * 4, "g=ground_floor_shadow")
+        # 高さ 8。下の 4 行は影（根元のマスの下へ出る）
+        self.grid("stand/post", "stand", ["oo"] * 4 + ["ss"] * 4, "o=contour s=ground_floor_hi")
+        self.grid("unit/man", "unit", ["kkkk"] * 6, "k=skin_fair_base")
+
+    def grid(self, name: str, type_: str, rows: list[str], charmap: str):
+        path = self.root / f"{name}.txt"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"# type: {type_}\n# size: {len(rows[0])}x{len(rows)}\n# map: {charmap}\n" + "\n".join(rows) + "\n",
+                        encoding="utf-8")
+
+    def table(self, text: str) -> Path:
+        path = self.root / "table.txt"
+        path.write_text(text, encoding="utf-8")
+        return path
+
+    def draw(self, text: str, columns: int = 4, rows: int = 4):
+        with mock.patch.object(tilemap, "ASSET_DIR", self.root):
+            return tilemap.compose([["floor"] * columns for _ in range(rows)], self.palette, scale=1,
+                                   tile_dir=self.root / "tile", stands=tilemap.read_stands(self.table(text)))
+
+    def rgb(self, name: str):
+        return self.palette[name]
+
+    def test_a_table_has_a_name_a_root_cell_and_a_width(self):
+        stands = tilemap.read_stands(self.table("# 注記\n\nstand/post 1 2\nstand/house 0 3 4\n"))
+        self.assertEqual([(s.name, s.column, s.row, s.width) for s in stands], [("stand/post", 1, 2, 1), ("stand/house", 0, 3, 4)])
+
+    def test_a_bad_line_is_rejected_with_its_number(self):
+        for line in ("post 1 2", "stand/post 1", "stand/post a 2", "stand/post 1 2 0", "stand/post 1 2 1 9", "stand/post -1 2"):
+            with self.subTest(line):
+                with self.assertRaises(GridError) as cm:
+                    tilemap.read_stands(self.table(f"# 注記\n{line}\n"))
+                self.assertIn(":2:", str(cm.exception))
+
+    def test_the_fifth_row_from_the_bottom_is_the_foot_of_the_root_cell(self):
+        sheet = self.draw("stand/post 1 2")
+        # 根元はマス (1, 2) = x 4..7, y 8..11。絵は幅 2 なので x 5..6、5 行目（下から）が y 11
+        self.assertEqual(sheet.size, (16, 16))
+        self.assertEqual(sheet.getpixel((5, 11))[:3], self.rgb("contour"))
+        self.assertEqual(sheet.getpixel((6, 8))[:3], self.rgb("contour"))
+        self.assertEqual(sheet.getpixel((5, 12))[:3], self.rgb("ground_floor_hi"))
+        self.assertEqual(sheet.getpixel((4, 11))[:3], self.rgb("ground_floor_shadow"))
+        self.assertEqual(sheet.getpixel((5, 7))[:3], self.rgb("ground_floor_shadow"))
+
+    def test_a_wide_root_puts_the_picture_at_its_middle(self):
+        sheet = self.draw("stand/post 0 2 3")   # 根元は x 0..11。真ん中は 6
+        self.assertEqual([x for x in range(16) if sheet.getpixel((x, 11))[:3] == self.rgb("contour")], [5, 6])
+
+    def test_other_types_stand_with_their_bottom_on_the_foot(self):
+        sheet = self.draw("unit/man 1 2")
+        ys = [y for y in range(16) if sheet.getpixel((5, y))[:3] == self.rgb("skin_fair_base")]
+        self.assertEqual(ys, list(range(6, 12)))
+
+    def test_drawn_from_the_back_whatever_the_order_in_the_table(self):
+        sheet = self.draw("unit/man 1 3\nstand/post 1 2\n")   # 人は 1 マス手前なので、柱の影と幹を隠す
+        self.assertEqual(sheet.getpixel((5, 11))[:3], self.rgb("skin_fair_base"))
+        sheet = self.draw("stand/post 1 3\nunit/man 1 2\n")   # 人は 1 マス奥なので、柱に隠れる
+        self.assertEqual(sheet.getpixel((5, 12))[:3], self.rgb("contour"))
+        self.assertEqual(sheet.getpixel((5, 11))[:3], self.rgb("skin_fair_base"))
+
+    def test_the_same_row_keeps_the_order_of_the_table(self):
+        self.assertEqual(self.draw("unit/man 1 2\nstand/post 1 2").getpixel((5, 9))[:3], self.rgb("contour"))
+        self.assertEqual(self.draw("stand/post 1 2\nunit/man 1 2").getpixel((5, 9))[:3], self.rgb("skin_fair_base"))
+
+    def test_what_leaves_the_map_is_cut(self):
+        sheet = self.draw("unit/man 0 0\nstand/post 3 3")
+        self.assertEqual(sheet.size, (16, 16))
+        self.assertEqual(sheet.getpixel((0, 0))[:3], self.rgb("skin_fair_base"))
+
+    def test_a_root_outside_the_map_stops(self):
+        for line in ("stand/post 4 0", "stand/post 0 4", "stand/post 3 0 2"):
+            with self.subTest(line), self.assertRaises(GridError):
+                self.draw(line)
+
+    def test_a_stand_with_an_odd_width_stops(self):
+        self.grid("stand/odd", "stand", ["ooo"] * 6, "o=contour")
+        with self.assertRaises(GridError):
+            self.draw("stand/odd 1 2")
+
+
 class SeamFixtureTest(unittest.TestCase):
     """The bug that motivated this tool. It is here so the fixture cannot be
     deleted by accident, and to pin the fact that the cheap checks miss it."""
@@ -179,6 +268,11 @@ class UnplacedTest(unittest.TestCase):
         (self.layouts / "b.txt").write_text("plain+river_v@nw+set/rock_nw\n", encoding="utf-8")
         self.assertEqual(tilemap.unplaced(self.tiles, self.layouts), [])
 
+    def test_names_in_a_stand_table_count_as_placed_for_their_type_only(self):
+        (self.layouts / "stand").mkdir()
+        (self.layouts / "stand" / "a.txt").write_text("tile/river_v 0 0\nstand/plain 0 0\nunit/set/rock_nw 1 1\n", encoding="utf-8")
+        self.assertEqual(tilemap.unplaced(self.tiles, self.layouts), ["set/rock_nw"])
+
     def test_a_missing_layout_dir_stops_instead_of_listing_every_tile(self):
         with self.assertRaises(SystemExit):
             tilemap.unplaced(self.tiles, self.layouts / "nowhere")
@@ -228,6 +322,24 @@ class MainTest(unittest.TestCase):
         with mock.patch.object(tilemap, "LAYOUT_DIR", layouts):
             self.assertEqual(self.run_main("--type", "stand", "--unplaced"), 0)
             self.assertEqual(self.run_main("--unplaced"), 1)
+
+    def test_stand_needs_a_layout_and_draws_over_it(self):
+        layout, table = self.root / "map.txt", self.root / "stands.txt"
+        layout.write_text("set/river_v set/river_v\nset/river_v set/river_v\n", encoding="utf-8")
+        table.write_text("tile/set/river_v 0 1 2\n", encoding="utf-8")
+        self.assertEqual(self.run_main("--layout", str(layout), "--stand", str(table)), 0)
+        self.assertTrue((self.root / "out/map_tiled.png").is_file())
+        for args in (("--stand", str(table)), ("--repeat", "set/river_v", "--stand", str(table)), ("--unplaced", "--stand", str(table))):
+            with self.subTest(args), self.assertRaises(SystemExit):
+                self.run_main(*args)
+
+    def test_a_missing_picture_or_table_fails(self):
+        layout = self.root / "map.txt"
+        layout.write_text("set/river_v\n", encoding="utf-8")
+        table = self.root / "stands.txt"
+        self.assertEqual(self.run_main("--layout", str(layout), "--stand", str(table)), 1)
+        table.write_text("stand/nowhere 0 0\n", encoding="utf-8")
+        self.assertEqual(self.run_main("--layout", str(layout), "--stand", str(table)), 1)
 
     def test_a_type_without_assets_stops(self):
         with self.assertRaises(SystemExit):
