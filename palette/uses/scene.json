@@ -1,0 +1,82 @@
+{
+  "scene_haze_green_hi": {
+    "swatch": "haze_green_hi",
+    "kind": "plant",
+    "note": "遠くの林・丘（明）"
+  },
+  "scene_haze_green_base": {
+    "swatch": "haze_green_base",
+    "kind": "plant",
+    "note": "遠くの林・丘（中）"
+  },
+  "scene_haze_green_shadow": {
+    "swatch": "haze_green_shadow",
+    "kind": "plant",
+    "note": "遠くの林・丘（暗）"
+  },
+  "scene_haze_blue_hi": {
+    "swatch": "haze_blue_hi",
+    "kind": "terrain",
+    "note": "遠くの山・水平線（明）"
+  },
+  "scene_haze_blue_base": {
+    "swatch": "haze_blue_base",
+    "kind": "terrain",
+    "note": "遠くの山・水平線（中）"
+  },
+  "scene_weed_hi": {
+    "swatch": "weedblade_hi",
+    "kind": "plant",
+    "note": "水の中の草と葉の浮く草（明）"
+  },
+  "scene_weed_base": {
+    "swatch": "weedblade_base",
+    "kind": "plant",
+    "note": "水の中の草と葉の浮く草（中）"
+  },
+  "scene_weed_shadow": {
+    "swatch": "weedblade_shadow",
+    "kind": "plant",
+    "note": "水の中の草と葉の浮く草（暗）"
+  },
+  "scene_stone_hi": {
+    "swatch": "stone_hi",
+    "kind": "terrain",
+    "note": "丸い石・小石（明）"
+  },
+  "scene_stone_base": {
+    "swatch": "stone_base",
+    "kind": "terrain",
+    "note": "丸い石・小石（中）"
+  },
+  "scene_stone_shadow": {
+    "swatch": "stone_shadow",
+    "kind": "terrain",
+    "note": "丸い石・小石（暗）"
+  },
+  "scene_sand_hi": {
+    "swatch": "sand_hi",
+    "kind": "terrain",
+    "note": "砂（明）"
+  },
+  "scene_sand_base": {
+    "swatch": "sand_base",
+    "kind": "terrain",
+    "note": "砂（中）"
+  },
+  "scene_sand_shadow": {
+    "swatch": "sand_shadow",
+    "kind": "terrain",
+    "note": "砂（暗）"
+  },
+  "scene_sand_wet": {
+    "swatch": "sand_wet",
+    "kind": "terrain",
+    "note": "濡れて暗い砂"
+  },
+  "scene_foam": {
+    "swatch": "fw_current_hi",
+    "kind": "terrain",
+    "note": "泡・波の白"
+  }
+}

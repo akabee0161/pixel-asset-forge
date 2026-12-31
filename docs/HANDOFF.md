@@ -81,7 +81,7 @@ T2I や LLM に複数フレームを描かせない。
 - **解像度** — 32×32 は検証で使った数字。型ごとに決める
 - **アセットあたりの色数上限** — 未定。実測で決める
 - **マスターパレットの具体的な色** — 未定
-- **型の一覧** — `face`・`item`・`tile`・`unit`・`creature`・`stand` は確定（2026-12-31）。`scene`・`fish` は承認済みで、これから足す（`docs/2026-12-30-backport-from-games-spec.md`）。それ以外は未定
+- **型の一覧** — `face`・`item`・`tile`・`unit`・`creature`・`stand`・`scene` は確定（2026-12-31）。`fish` は承認済みで、これから足す（`docs/2026-12-30-backport-from-games-spec.md`）。それ以外は未定
 
 ---
 

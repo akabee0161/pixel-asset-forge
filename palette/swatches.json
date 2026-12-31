@@ -422,5 +422,57 @@
   "auburn_hi": {
     "hex": "#e0905e",
     "note": "明るい赤茶"
+  },
+  "haze_green_hi": {
+    "hex": "#a6d0ae",
+    "note": "遠くの林・丘の明（空にかすむ緑）"
+  },
+  "haze_green_base": {
+    "hex": "#84b498",
+    "note": "遠くの林・丘の中"
+  },
+  "haze_green_shadow": {
+    "hex": "#689a88",
+    "note": "遠くの林・丘の暗"
+  },
+  "haze_blue_hi": {
+    "hex": "#abc8e0",
+    "note": "遠くの山・水平線の明"
+  },
+  "haze_blue_base": {
+    "hex": "#8aa8c8",
+    "note": "遠くの山・水平線の中"
+  },
+  "weedblade_hi": {
+    "hex": "#9be06a",
+    "note": "水草の葉（明）"
+  },
+  "weedblade_base": {
+    "hex": "#4aa84e",
+    "note": "水草の葉（中）"
+  },
+  "weedblade_shadow": {
+    "hex": "#236f38",
+    "note": "水草の葉（暗）"
+  },
+  "sand_hi": {
+    "hex": "#f4eabc",
+    "note": "砂（明）"
+  },
+  "sand_base": {
+    "hex": "#e2d092",
+    "note": "砂（中）"
+  },
+  "sand_shadow": {
+    "hex": "#c4ac6a",
+    "note": "砂（暗）"
+  },
+  "sand_wet": {
+    "hex": "#a48e58",
+    "note": "砂の波打ち際（濡れた砂）"
+  },
+  "fw_current_hi": {
+    "hex": "#e8f8ff",
+    "note": "泡・波の白"
   }
 }

@@ -34,7 +34,7 @@ Both were made from text grids in this repository. For example, the 16 lines on 
 ## Features
 
 - **Sketch:** reduce shapes such as ellipses and polygons to an outlined pixel art grid, then edit the grid from there
-- **Draw:** build PNGs of faces, items, terrain, characters, and larger creatures from grids
+- **Draw:** build PNGs of faces, items, terrain, characters, larger creatures, and side-view scenery from grids
 - **Assemble:** lay terrain out as a map to check the seams, stand trees, houses, and people on it to check size and overlap, and stack body, hair, and equipment parts into walking and attacking frames
 - **Check:** test sizes, allowed colors, how easily neighboring colors can be told apart, and more
 - **Export:** copy only the images listed in a mapping file into the game's folder

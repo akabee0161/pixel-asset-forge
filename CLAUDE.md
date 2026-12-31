@@ -9,9 +9,9 @@
   **これは絵の入力をグリッドに一本化する規則であって、`tools/` `tests/` `sheets/` `docs/` の
   変更を禁じるものではない**（`tools/` を触ったら下記の unittest を通すこと）。
 - **新規アセットを書く前に、必ず `types/<type>/SPEC.md` と `types/<type>/reference/` を読む。**
-  絵柄は散文ではなく reference で揃える。
+  絵柄は散文ではなく reference で揃える。`reference/` があるのは `face` だけなので、ほかの型は SPEC に書いた手本の絵（`assets/<type>/`）を読む。
   入力が illust-asset-forge のイラスト（顔と全身絵）のときは、SPEC の「入力がイラストのときの設定シート」で段階 0 を作る。
-  `unit` は `reference/` を持たない。手本は `assets/unit/roran/`（部品で組んだ剣と盾のユニット）、複製の土台は `types/unit/base/` の素体（`male_*`・`female_*`）。
+  `unit` の手本は `assets/unit/roran/`（部品で組んだ剣と盾のユニット）、複製の土台は `types/unit/base/` の素体（`male_*`・`female_*`）。
   新しい `unit` は `types/unit/SPEC.md` の「描く手順」（確認ポイント CP0〜CP4）どおりに描く。
 - **下描きの図形は、最初の一手にだけ使う。正は升目。** `tools/draft.py` は楕円・多角形・線を点の絵に落とし、`build/draft/` に升目を出す（`assets/` には書かない）。
   気に入った升目を `assets/` に写したら、そこから先は升目を直す。下描きのファイルは捨ててよい（forge に残すのは見本の `drafts/dragon.py` だけ）。
@@ -188,14 +188,14 @@ README と docs/guide.md は「リポジトリの使い方」を書く場所な�
 
 `docs/HANDOFF.md` の「3. 未確定のこと」を参照。
 
-**確定済み:** 解像度は `face` = 32x32、`item` = 16x16（役割アイコンは 32x32 でもよい）、`tile` = 16x16、`unit` = 32x32、`creature` = 自由（実績 24〜104px）、`stand` = 自由（幅は偶数）。
+**確定済み:** 解像度は `face` = 32x32、`item` = 16x16（役割アイコンは 32x32 でもよい）、`tile` = 16x16、`unit` = 32x32、`creature` = 自由（実績 24〜104px）、`stand` = 自由（幅は偶数）、`scene` = 64px まで（遠くの景色は幅 135）。
 `tile` はシームレス（全周に輪郭を回さない）。
-`unit` は足元 y=30・左右中央・背丈24〜26px で、シート定義は `sheets/` に置く
+`unit` は足元 y=30・左右中央・背丈24〜26px（子供などは設定の `height` で変える。`types/unit/SPEC.md`「戦わない人」）で、シート定義は `sheets/` に置く
 （`assets/` の下に置くと `validate.py` / `render.py` がグリッドとして読んで落ちる）。
 
 **未確定:** 目指す絵柄、アセットあたりの色数上限（`# max_colors:` は実装済みだが
 どのアセットでも未使用）、マスターパレットの具体的な色、
-`face` / `item` / `tile` / `unit` / `creature` / `stand` 以外の型の一覧、未定義の型の解像度
-（`scene`・`fish` は 2026-12-30 に依頼者が承認済みで、これから足す。`docs/2026-12-30-backport-from-games-spec.md`「新しい型と大きさ」）、
+`face` / `item` / `tile` / `unit` / `creature` / `stand` / `scene` 以外の型の一覧、未定義の型の解像度
+（`fish` は 2026-12-30 に依頼者が承認済みで、これから足す。`docs/2026-12-30-backport-from-games-spec.md`「新しい型と大きさ」）、
 `tile` をゲームへどう渡すか。必要になったら確認を取る。
 `unit` の最小の線幅は決めない（縮小を理由に絵を変えない。倍率はゲーム側で直す。2026-11-05 依頼者）。
