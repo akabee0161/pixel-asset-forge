@@ -145,11 +145,16 @@ class BuildTest(unittest.TestCase):
         sheet_dir = root / "sheets"
         sheet_dir.mkdir()
         (sheet_dir / "hero.txt").write_text("", encoding="utf-8")
+        self.fish_dir = root / "fish"
+        self.fish_dir.mkdir()
+        self.fish_sheet_argvs: list[list[str]] = []
         self.calls: list[str] = []
         self.render_code = 0
         patches = (
             mock.patch.object(export, "BUILD_DIR", self.build_dir),
             mock.patch.object(export, "SHEET_DIR", sheet_dir),
+            mock.patch.object(export, "FISH_DIR", self.fish_dir),
+            mock.patch.object(export.fish_sheet, "main", side_effect=self.fake_fish_sheet),
             mock.patch.object(export.render, "main", side_effect=self.fake_render),
             mock.patch.object(export.sets, "main", side_effect=lambda argv: self.record("sets")),
             mock.patch.object(export.sheet, "main", side_effect=lambda argv: self.record("sheet")),
@@ -171,6 +176,10 @@ class BuildTest(unittest.TestCase):
         (self.build_dir / "tile" / "current.png").write_bytes(b"new")
         return self.render_code
 
+    def fake_fish_sheet(self, argv) -> int:
+        self.fish_sheet_argvs.append(argv)
+        return self.record("fish_sheet")
+
     def test_a_png_left_from_an_earlier_build_is_removed(self):
         # A grid renamed or deleted since the last build must not leave its old
         # PNG behind, or export() would copy it as if it were current.
@@ -189,6 +198,17 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(self.calls, [])
 
     def test_runs_render_then_sets_then_every_sheet(self):
+        self.assertEqual(export.build(), 0)
+        self.assertEqual(self.calls, ["render", "sets", "sheet", "fish_sheet"])
+
+    def test_fish_sheets_go_to_build_fish(self):
+        # 部品から組んだ魚のシートは build/fish/<ID>.png（対応表には "fish/<ID>.png"）
+        self.assertEqual(export.build(), 0)
+        self.assertEqual(self.fish_sheet_argvs, [["--out", str(self.build_dir / "fish"), str(self.fish_dir)]])
+
+    def test_no_fish_sheets_without_a_fish_folder(self):
+        # 魚を描かないゲームでは、魚の道具を呼ばない
+        self.fish_dir.rmdir()
         self.assertEqual(export.build(), 0)
         self.assertEqual(self.calls, ["render", "sets", "sheet"])
 
