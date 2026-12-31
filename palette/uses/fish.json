@@ -1,0 +1,32 @@
+{
+  "fish_eye_white": {
+    "swatch": "eye_white",
+    "kind": "eye",
+    "note": "魚の目の白目"
+  },
+  "fish_eye_pupil": {
+    "swatch": "outline",
+    "kind": "eye",
+    "note": "魚の目の瞳。輪郭と同じ色見本（白目 eye_white の中に置くので輪郭と取り違えない。face_pupil と同じ扱い）"
+  },
+  "fish_gray_back": {
+    "swatch": "fishgray_back",
+    "kind": "creature",
+    "note": "灰色の下絵の背（暗）。形を決めるまでは灰色で描く（types/fish/SPEC.md）"
+  },
+  "fish_gray_base": {
+    "swatch": "fishgray_base",
+    "kind": "creature",
+    "note": "灰色の下絵の体（中）"
+  },
+  "fish_gray_belly": {
+    "swatch": "fishgray_belly",
+    "kind": "creature",
+    "note": "灰色の下絵の腹（明）"
+  },
+  "fish_gray_fin": {
+    "swatch": "fishgray_fin",
+    "kind": "creature",
+    "note": "灰色の下絵のひれ"
+  }
+}

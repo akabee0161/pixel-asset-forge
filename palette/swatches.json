@@ -474,5 +474,21 @@
   "fw_current_hi": {
     "hex": "#e8f8ff",
     "note": "泡・波の白"
+  },
+  "fishgray_back": {
+    "hex": "#566a7e",
+    "note": "魚の下絵の灰色（背・暗）。実物の色の付き方に合わせ、背を暗く腹を明るくする"
+  },
+  "fishgray_base": {
+    "hex": "#8aa0b4",
+    "note": "魚の下絵の灰色（体・中）"
+  },
+  "fishgray_belly": {
+    "hex": "#d6e0e8",
+    "note": "魚の下絵の灰色（腹・明）"
+  },
+  "fishgray_fin": {
+    "hex": "#a4bcd4",
+    "note": "魚の下絵の灰色（ひれ。体の中と区別するため少し明るく青い）"
   }
 }
