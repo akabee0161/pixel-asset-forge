@@ -73,7 +73,7 @@ cat assets/item/chest.txt
 
 | 行 | 意味 |
 |---|---|
-| `# type: item` | アセットの種類（`face` / `item` / `tile` / `unit`。`types/` のフォルダの名前） |
+| `# type: item` | アセットの種類（`face` / `item` / `tile` / `unit` / `creature`。`types/` のフォルダの名前） |
 | `# size: 16x16` | 幅×高さ。この後に16文字×16行が続く約束 |
 | `# light: upper-left` | 光源の向き。**ツールは使わない。描き手への約束**で、明るい色を左上に置く |
 | `# bg: transparent` | `.` の塗り方。`transparent` / `#rrggbb` / `gradient:#rrggbb->#rrggbb` |
@@ -312,7 +312,20 @@ cat sets/village.txt
 
 部品は普通のタイルなので、`tilemap.py --layout` で周りのタイルと並べて確かめられる（`layouts/objects.txt`）。
 
-### 2.9 全アセットの一覧
+### 2.9 図形で下描きする
+
+```sh
+.venv/bin/python tools/draft.py drafts/dragon.py
+```
+
+楕円・多角形・線で描いた形を、輪郭の付いた点の絵に落とす。`build/draft/` に升目（`.txt`）と PNG が出る。
+見本の `drafts/dragon.py` は、同じ関数の数値だけを変えて、大きさ 3 通り × 羽ばたき 4 コマ × 正面とうしろ姿を作っている。
+
+**下描きは最初の一手で、正は升目。** 気に入った `build/draft/<名前>.txt` を `assets/<型>/` に写し、そこから先は升目を直す。
+道具は `assets/` に書かないので、描き直しても、手で直した升目は消えない。
+色を試す間は、用途の色の代わりに `#rrggbb` も書ける（PNG だけが出る）。書き方は `tools/draft.py` の冒頭、良い絵にする決まりは [`types/creature/SPEC.md`](../types/creature/SPEC.md) にある。
+
+### 2.10 全アセットの一覧
 
 ```sh
 .venv/bin/python tools/contact_sheet.py
@@ -321,7 +334,7 @@ cat sets/village.txt
 `build/contact_sheet.png` に全アセットを型ごとに並べる。光の向き・輪郭・色味が
 **型をまたいでずれていないか**を見るためのもの（1枚ずつ見ていると気付けない）。
 
-### 2.10 ゲームへ書き出す（ゲームリポジトリにコピーしたとき）
+### 2.11 ゲームへ書き出す（ゲームリポジトリにコピーしたとき）
 
 forge をゲームリポジトリへコピーして使うときは、ゲームで使う生成物を対応表（JSON）に書き、
 `tools/export.py` でゲームが PNG を読むフォルダへ書き出す。
@@ -339,6 +352,8 @@ forge をゲームリポジトリへコピーして使うときは、ゲーム�
 ### まとめ
 
 ```
+draft.py ──────────── 図形の下描きから升目を作る     新しい絵の最初の一手
+        ↓ 気に入った升目を写す
 palette/uses/<型>.json（用途の色 → 色見本・種類）→ palette/swatches.json（色見本 → RGB）
         ↓ 参照
 assets/**/*.txt（文字グリッド。# from: なら反転・回転で派生）
@@ -376,6 +391,7 @@ types/<type>/reference/    合格済みのお手本。絵柄はここで揃え�
 types/unit/base/           unit の素体（男性・女性の各4方向）。新しい unit を複製して作る土台
 assets/<type>/<name>.txt   アセットの元テキスト（これが正）
 assets/part/<種類>/        unit の部品（素体抜き。compose.py が重ねてコマにする。2.7）
+drafts/<名前>.py           図形の下描き（draft.py が読む。残すのは見本だけ。正は assets/ の升目）
 compose/<unit>.json        unit の部品の組み立て方（compose.py が読む）
 checks/<unit>.json         unit の確認の設定（unit_rules.py が読む）。checks/items.json は item の先端の確認（tip_check.py --items）、
                            item_not_symmetric.json は左右対称でなくてよい item（item_check.py）、colour_touch_ok.json は見分けなくてよい色の組（check_colors.py）
@@ -397,6 +413,7 @@ seed/face32.py             リポジトリ化前の原型。もう使ってい�
 | `item`（小物） | 3点（`chest`・`sword`・`bow`） | 16x16 | [`types/item/SPEC.md`](../types/item/SPEC.md) |
 | `tile`（マップ） | 77点（草原57・城内20）。うち12点は物のセット3つ（村・岩・木）の部品 | 16x16（セットは 32x32） | [`types/tile/SPEC.md`](../types/tile/SPEC.md) |
 | `unit`（マップ上のキャラ） | 1体24コマ（ロラン）＋素体（男性・女性、各4方向） | 32x32 | [`types/unit/SPEC.md`](../types/unit/SPEC.md) |
+| `creature`（大きめのキャラ） | 2体6コマ（ドラゴンの正面4コマとうしろ姿、ミミズク） | 自由（実績 24〜104px） | [`types/creature/SPEC.md`](../types/creature/SPEC.md) |
 
 **「正」はテキストで、PNG は生成物。** 絵を変えるときに編集するのは `assets/**/*.txt` だけで、
 PNG を直接編集しない。
@@ -411,7 +428,7 @@ Claude Code をこのリポジトリで起動して依頼する。Claude は `CL
 
 ### 4.1 依頼の前に決めること
 
-- **型**：`face` / `item` / `tile` / `unit` のどれか。これ以外の型は未定義で、
+- **型**：`face` / `item` / `tile` / `unit` / `creature` のどれか。これ以外の型は未定義で、
   寸法から決める必要がある（Claude は勝手に決めず、確認してくる）
 - **何を描くか**：名前と、見た目の要点（素材、色、状態）
 - **どこで使うか**：どのタイルの上・隣に置くか、どのマップに入るか。見え方の判断に効く
@@ -508,13 +525,13 @@ Claude は自分が何を描いたか知っているので、そう見えてし�
 
 | | |
 |---|---|
-| **確定** | 解像度 `face` = 32x32、`item` = 16x16（役割アイコンは 32x32 でもよい）、`tile` = 16x16、`unit` = 32x32 |
+| **確定** | 解像度 `face` = 32x32、`item` = 16x16（役割アイコンは 32x32 でもよい）、`tile` = 16x16、`unit` = 32x32、`creature` = 自由 |
 | **確定** | `tile` はシームレス。全周に輪郭を回さない |
 | **確定** | `unit` は足元 y=30・左右中央・背丈24〜26px。シート定義は `sheets/` に置く（`assets/` 不可） |
 | **未確定** | 目指す絵柄（「SFC世代相当」以上の指定はない） |
 | **未確定** | アセットあたりの色数上限。`# max_colors:` は実装済みだがどのアセットでも未使用 |
 | **未確定** | マスターパレットの具体的な色 |
-| **未確定** | `face` / `item` / `tile` / `unit` 以外の型と、その解像度 |
+| **未確定** | `face` / `item` / `tile` / `unit` / `creature` 以外の型と、その解像度（`stand`・`scene`・`fish` は承認済みで、これから足す） |
 | **未確定** | `unit` で許す最小の線幅（0.796倍表示で1pxの刃が消えた。[実測](2026-09-23-findings.md#ゲームに入れて分かったこと)。0.796倍はゲーム側で修正予定の経過的な課題で、いずれ縮小されなくなる） |
 | **未確定** | `tile` をゲームへどう渡すか（1枚ずつの PNG / タイルセット / マップの完成品）。`tilemap.py` は検証用 |
 

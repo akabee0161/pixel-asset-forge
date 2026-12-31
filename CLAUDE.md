@@ -13,6 +13,11 @@
   入力が illust-asset-forge のイラスト（顔と全身絵）のときは、SPEC の「入力がイラストのときの設定シート」で段階 0 を作る。
   `unit` は `reference/` を持たない。手本は `assets/unit/roran/`（部品で組んだ剣と盾のユニット）、複製の土台は `types/unit/base/` の素体（`male_*`・`female_*`）。
   新しい `unit` は `types/unit/SPEC.md` の「描く手順」（確認ポイント CP0〜CP4）どおりに描く。
+- **下描きの図形は、最初の一手にだけ使う。正は升目。** `tools/draft.py` は楕円・多角形・線を点の絵に落とし、`build/draft/` に升目を出す（`assets/` には書かない）。
+  気に入った升目を `assets/` に写したら、そこから先は升目を直す。下描きのファイルは捨ててよい（forge に残すのは見本の `drafts/dragon.py` だけ）。
+  - 使う: `creature`、`item` の単体の物、`unit` の部品のうち丸い物（髪・帽子。`types/unit/SPEC.md`）
+  - 使わない: `tile`（継ぎ目と散らした粒が中心）、`unit` の拳・武器・目、1〜2px の線
+  - 良い絵にする決まり（層の分け方・光・目の置き方）は `types/creature/SPEC.md`「質の出どころ」
 - **目視の前に `tools/validate.py` を通す。** 行長・未定義文字・パレット外参照は
   機械で落とす。目視はそれを通ってからにする。
 - **パレットに色（色見本）を足すなら、描く前に `tools/probe_colors.py` で測る。**
@@ -48,6 +53,7 @@
 .venv/bin/python tools/validate.py            # 構造の検査（異常時は非ゼロ終了）
 .venv/bin/python tools/check_colors.py        # 隣接色の分離度（助言。hard failure のみ非ゼロ）。見分けなくてよい組は checks/colour_touch_ok.json に理由つきで書く
 .venv/bin/python tools/probe_colors.py a b    # 2色が区別できるか（描く前に使う）
+.venv/bin/python tools/draft.py drafts/dragon.py  # 図形の下描きを点の絵に落とす（build/draft/。書き方は道具の docstring）
 .venv/bin/python tools/render.py              # txt -> png（等倍と x8）
 .venv/bin/python tools/tilemap.py             # tile を 3x3 で並べる（継ぎ目の確認）
 .venv/bin/python tools/tilemap.py --type item --repeat chest  # tile でない型の絵を並べる（assets/<型>/ を読む）
@@ -72,7 +78,7 @@
 .venv/bin/python tools/unit_picker.py PICKER.json --out build/picker/roran.html  # unit の部品の案を組み合わせて選ぶページ（CP1 で必須。設定の形は tools/unit_picker.py の docstring）
 .venv/bin/python tools/sets.py                # 16px の部品を組んで物を出す（build/sets/）
 .venv/bin/python tools/contact_sheet.py       # build/contact_sheet.png
-.venv/bin/python tools/export.py MAP DEST     # 対応表どおりにゲームへ書き出す（docs/guide.md 2.10）
+.venv/bin/python tools/export.py MAP DEST     # 対応表どおりにゲームへ書き出す（docs/guide.md 2.11）
 .venv/bin/python tools/face_down.py IMG N OUT_PREFIX  # 拡大されたドット絵の顔を N 升に戻す
 .venv/bin/python tools/present.py OUT.png A.txt B.txt --ref face.png  # 案を並べて見せる画像
 .venv/bin/python -m unittest discover -s tests  # tools/ を触ったとき
@@ -181,13 +187,14 @@ README と docs/guide.md は「リポジトリの使い方」を書く場所な�
 
 `docs/HANDOFF.md` の「3. 未確定のこと」を参照。
 
-**確定済み:** 解像度は `face` = 32x32、`item` = 16x16（役割アイコンは 32x32 でもよい）、`tile` = 16x16、`unit` = 32x32。
+**確定済み:** 解像度は `face` = 32x32、`item` = 16x16（役割アイコンは 32x32 でもよい）、`tile` = 16x16、`unit` = 32x32、`creature` = 自由（実績 24〜104px）。
 `tile` はシームレス（全周に輪郭を回さない）。
 `unit` は足元 y=30・左右中央・背丈24〜26px で、シート定義は `sheets/` に置く
 （`assets/` の下に置くと `validate.py` / `render.py` がグリッドとして読んで落ちる）。
 
 **未確定:** 目指す絵柄、アセットあたりの色数上限（`# max_colors:` は実装済みだが
 どのアセットでも未使用）、マスターパレットの具体的な色、
-`face` / `item` / `tile` / `unit` 以外の型の一覧、未定義の型の解像度、
+`face` / `item` / `tile` / `unit` / `creature` 以外の型の一覧、未定義の型の解像度
+（`stand`・`scene`・`fish` は 2026-12-30 に依頼者が承認済みで、これから足す。`docs/2026-12-30-backport-from-games-spec.md`「新しい型と大きさ」）、
 `tile` をゲームへどう渡すか。必要になったら確認を取る。
 `unit` の最小の線幅は決めない（縮小を理由に絵を変えない。倍率はゲーム側で直す。2026-11-05 依頼者）。

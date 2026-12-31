@@ -34,6 +34,7 @@
 | **同じ処理が4本のツールに重複** | 「パレット読み込み → 対象収集 → 読み込み → 検査 → FAIL 表示」が `validate` / `render` / `check_colors` / `contact_sheet` にある。「読み込み＋検査＋画像化」も `tilemap.load_tile` と `sheet.load_frame` に重複 | 中 | 2026-09-23 |
 | **ツール同士が互いの本体から関数を借りている** | `render` / `check_colors` / `contact_sheet` が `collect` / `default_targets` を `validate.py` から、`sheet.py` が `read_layout` を `tilemap.py` から import している。共通部分は `gridfile.py` に置くのが自然 | 小 | 2026-09-23 |
 | **共有関数が `SystemExit` を投げる** | `tilemap.read_layout` は `sheet.py` と `sets.py` からも呼ばれるのに、エラー時に `SystemExit` で終了する。`sets.py` は `SystemExit` を定義ごとに受け止めて失敗として数えている（2026-09-29、PR #7 の CodeRabbit の指摘）。`load_tile` は型注釈が `str` なのに `Path` も受け付けている | 小 | 2026-09-23 |
+| **`creature` のコマを 1 枚のシートに並べる道具が無い** | `sheet.py` は `unit` の並び（4 方向 × 状態）専用。今は 1 コマ 1 枚の PNG をゲームに渡す（`export.py` の対応表に 1 枚ずつ書く）。次に `creature` を使うゲームで要る形を見てから作る | 小 | PR 2 2026-12-31 |
 | **パレットを差し替えられない** | `palette/` のディレクトリが `tools/gridfile.py` の `PALETTE_DIR` で固定で、別のパレットを渡すオプションがどのツールにも無い。2Pカラーのような色違いを作るなら `--palette` が要る。必要になるまで作らない | 小 | 2026-09-23 |
 
 ## アセット・構成
