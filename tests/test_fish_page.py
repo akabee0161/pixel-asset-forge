@@ -339,6 +339,11 @@ class FishPageTest(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("--fish", err)
 
+    def test_the_table_of_pairs_shows_marks_as_text(self):
+        fish = [dict(FISH[0], area="pond <upstream>"), {"id": "ccc", "name": "シシ", "area": "R&D"}]
+        page = build([parse(self.write("aaa", fish_text("32x16", (10, 8)))), parse(self.write("ccc", fish_text("32x16", (12, 8))))], fish)
+        self.assertIn("pond &lt;upstream&gt;・R&amp;D", page)
+
     def test_page_lists_closest_pairs(self):
         page = build(self.grids() + [parse(self.write("ccc", fish_text("32x16", (12, 8))))],
                      FISH + [{"id": "ccc", "name": "シシ", "area": "pond", "big": False}])

@@ -26,6 +26,7 @@ from gridfile import BACKGROUND, REPO_ROOT, Grid, GridError, find_grids, parse  
 from fish_frames import FRAME_SIZES, fish_id, sizes_text  # noqa: E402
 
 CONTOUR = "contour"
+SKETCH_SUFFIX = "_gray"  # 灰色の下絵の名前（types/fish/base/<魚の ID>_gray.txt）
 DEFAULT_DIRS = (REPO_ROOT / "assets" / "fish", REPO_ROOT / "types" / "fish" / "base")
 
 
@@ -86,7 +87,8 @@ def check(grid: Grid, no_mouth: dict[str, str] | None = None) -> list[str]:
         return contour(x, y) and all(opaque(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
 
     xs = [x for y in range(grid.height) for x in range(grid.width) if opaque(x, y)]
-    if xs and fish_id(grid.path) not in no_mouth:  # 口の線は魚の検査。エビ・ザリガニなどは一覧で外す（コマは魚の ID で）
+    # 口の線は魚の検査。エビ・ザリガニなどは一覧で外す（コマと灰色の下絵は魚の ID で照らす）
+    if xs and fish_id(grid.path).removesuffix(SKETCH_SUFFIX) not in no_mouth:
         head_end = min(xs) + (max(xs) - min(xs)) * 0.35  # 頭は左。左から 35% までを頭として見る
         floating = []
         for y in range(grid.height):

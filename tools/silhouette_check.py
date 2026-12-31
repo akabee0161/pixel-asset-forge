@@ -25,7 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from fish_frames import fish_id, still_paths  # noqa: E402
+from fish_frames import fish_id, still_of, still_paths  # noqa: E402
 from gridfile import BACKGROUND, REPO_ROOT, Grid, GridError, parse  # noqa: E402
 
 DEFAULT_DIR = REPO_ROOT / "assets" / "fish"
@@ -120,7 +120,7 @@ def main(argv: list[str] | None = None) -> int:
     broken = 0
     for root in args.paths or [DEFAULT_DIR]:
         try:
-            found = still_paths(root) if root.is_dir() else [root]
+            found = still_paths(root) if root.is_dir() else [still_of(root)]
         except GridError as exc:  # コマがあるのに c3 が無い魚
             print(f"error: {exc}", file=sys.stderr)
             return 2

@@ -187,6 +187,25 @@ class MainTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("FAIL b", out)
 
+    def test_a_frame_given_by_name_is_compared_by_its_still_frame_c3(self):
+        # コマを名前で渡しても、フォルダで渡したときと同じ c3 の影で比べる
+        frames = self.dir / "fish" / "a"
+        frames.mkdir()
+        (frames / "a_c3.txt").write_text(fish_text(block(2, 20)), encoding="utf-8")   # b と似ている
+        (frames / "a_c1.txt").write_text(fish_text(block(22, 30)), encoding="utf-8")  # b と似ていない
+
+        def run() -> tuple[int, str]:
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+                code = main([str(frames / "a_c1.txt"), str(self.dir / "fish" / "b.txt"), "--allow", str(self.allow)])
+            return code, out.getvalue()
+
+        code, out = run()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL a+b", out)
+        (frames / "a_c3.txt").unlink()
+        self.assertEqual(run()[0], 2)
+
     def test_main_accepts_listed_pair_in_either_order(self):
         self.allow.write_text(json.dumps({"b+a": "実物も似ている"}), encoding="utf-8")
         self.assertEqual(self.run_main()[0], 0)

@@ -15,7 +15,7 @@
 | 光源 | `# light: upper-left` |
 | 輪郭 | `contour` を全周 1px。輪郭以外の画素の上下左右に透明を置かない（`tools/fish_check.py`） |
 | 余白 | 外周 1px は透明（`tools/fish_check.py`） |
-| 口の線 | 体の内側の輪郭色の横線（2 画素以上）は、頭の先の輪郭から始める。線の左に体の色を残さない（`tools/fish_check.py`）。口を描かない生き物（エビ・カニなど）は、`checks/fish_no_mouth.json`（`{"<魚の ID>": "<理由>"}`）に書いて外す |
+| 口の線 | 体の内側の輪郭色の横線（2 画素以上）は、頭の先の輪郭から始める。線の左に体の色を残さない（`tools/fish_check.py`）。口を描かない生き物（エビ・カニなど）は、`checks/fish_no_mouth.json`（`{"<魚の ID>": "<理由>"}`）に書いて外す。その魚のコマと、灰色の下絵 `<魚の ID>_gray.txt` に効く |
 | 目 | `fish_eye_white`（白目）と `fish_eye_pupil`（瞳）。魚ごとに描き分ける |
 | 色 | 魚ごとのファイルの用途の色と `common.json`（下の「色の置き場」） |
 | 絵に入れないもの | 文字、珍しい魚の印（ゲームが画面の飾りで描く） |
@@ -38,7 +38,7 @@
 
 1 匹ずつ「形 → パーツ分け → 塗り → 動き」で進める。
 
-1. **形。** 写真から輪郭を灰色（`fish_gray_*`）で描く。ここで、ひと目でその魚と分かるかを決める。
+1. **形。** 写真から輪郭を灰色（`fish_gray_*`）で描く（名前は `<魚の ID>_gray.txt`）。ここで、ひと目でその魚と分かるかを決める。
    長さ（輪郭を除く）は、実物の全長の 0.45 乗に比例させる（出どころのゲームでは、メダカ 10 マス、普通の魚は最大 28、48x24 の魚は最大 44）。24x24 の魚は、枠に収まる大きさで実物の縦横の比に合わせる
 2. **パーツ分け。** `tools/fish_split.py` で、ひれの塊に名前を当てて部品に分ける。名前なしで走らせると、塊の一覧が出る。
 
@@ -55,7 +55,7 @@
    ```sh
    .venv/bin/python tools/validate.py && .venv/bin/python tools/check_colors.py assets/fish assets/part/fish
    .venv/bin/python tools/fish_check.py            # 大きさ・輪郭・余白・口の線
-   .venv/bin/python tools/fish_compose.py compose/fish/koi.json --check   # コマが部品から組んだものと同じか
+   .venv/bin/python tools/fish_compose.py compose/fish/<魚の ID>.json --check   # その魚のコマが、部品から組んだものと同じか
    .venv/bin/python tools/silhouette_check.py      # 影の似た組
    .venv/bin/python tools/fish_page.py             # build/fish.html
    ```

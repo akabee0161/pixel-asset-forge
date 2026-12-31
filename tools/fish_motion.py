@@ -90,10 +90,13 @@ def get_bytes(url: str, limit: int = MAX_BYTES) -> bytes:
     try:
         with OPENER.open(request, timeout=60) as response:
             body = response.read(limit + 1)
+            announced = response.headers.get("Content-Length")
     except (urllib.error.URLError, TimeoutError) as error:
         raise MotionError(f"取れない: {shown(url)}（{shown(str(error))}）") from error
     if len(body) > limit:
         raise MotionError(f"大きすぎる（上限 {limit // 1024 // 1024}MB）: {shown(url)}")
+    if announced and announced.isdigit() and len(body) != int(announced):
+        raise MotionError(f"途中で切れた（{announced} バイトのうち {len(body)} バイト）: {shown(url)}")
     return body
 
 
@@ -326,9 +329,15 @@ def cmd_fetch(args) -> None:
         old = data["videos"].get(args.video)
         check_same(old, source, args.video)
         folder.mkdir(parents=True, exist_ok=True)
+        fresh = folder / f".{path.name}.{os.getpid()}.tmp"  # 書き終えてから置き換え、失敗したら前の動画を残す
+        try:
+            fresh.write_bytes(body)
+            os.replace(fresh, path)
+        finally:
+            fresh.unlink(missing_ok=True)
         for stale in folder.glob("video.*"):
-            stale.unlink()
-        path.write_bytes(body)
+            if stale != path:
+                stale.unlink()
         data["videos"][args.video] = {**(old or {}), **source}
         save_record(args.id, data)
     print(f"{path}（{len(body) / 1024 / 1024:.1f}MB、{source['license']}、{source['author']}）")
@@ -397,11 +406,12 @@ def cmd_frames(args) -> None:
             out, old = folder / "frames", Path(work) / "old"
             if out.exists():
                 out.rename(old)
-            fresh.rename(out)
             try:
+                fresh.rename(out)
                 save_record(args.id, data)
             except BaseException:
-                out.rename(fresh)
+                if out.exists():
+                    out.rename(fresh)
                 if old.exists():
                     old.rename(out)
                 raise

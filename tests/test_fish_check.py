@@ -118,6 +118,12 @@ class FishCheckTest(unittest.TestCase):
         path.write_text(self.mouth_text(2), encoding="utf-8")
         self.assertEqual(check(parse(path), no_mouth={"crab": "甲殻類のため"}), [])
 
+    def test_mouth_check_skipped_for_the_grey_sketch_of_listed_non_fish(self):
+        # 灰色の下絵（<ID>_gray.txt）も、魚の ID で一覧と照らす
+        path = self.dir / "crab_gray.txt"
+        path.write_text(self.mouth_text(2), encoding="utf-8")
+        self.assertEqual(check(parse(path), no_mouth={"crab": "甲殻類のため"}), [])
+
     def test_no_mouth_list_needs_a_reason_for_every_name(self):
         path = self.dir / "fish_no_mouth.json"
         self.assertEqual(load_no_mouth(path), {})  # 一覧が無ければ、どの魚も検査する

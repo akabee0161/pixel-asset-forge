@@ -64,9 +64,20 @@ class Result:
     layers: dict[str, dict[Cell, str]]
 
 
+def _raw_keys(path: Path) -> set[str]:
+    """ファイルに書いてあるヘッダの名前（派生を解決する前）。"""
+    return {line[1:].partition(":")[0].strip() for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("#")}
+
+
 def load(path: Path) -> Source:
     grid = parse(path)
-    head = [line for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("#")]
+    if len(grid.rows) != grid.height or any(len(row) != grid.width for row in grid.rows):
+        raise SplitError(f"{path.name}: 行数・行の長さが {grid.width}x{grid.height} と合わない")
+    if "from" in _raw_keys(path):  # 反転などの派生は、解決したヘッダを書く（from を写すと、行を持つ部品が読めない）
+        head = [f"# {key}: {value}" for key, value in grid.headers.items() if key not in ("from", "transform", "map")]
+        head.append("# map: " + " ".join(f"{ch}={name}" for ch, name in grid.charmap.items()))
+    else:
+        head = [line for line in path.read_text(encoding="utf-8").splitlines() if line.startswith("#")]
     cells = {(x, y): ch for y, row in enumerate(grid.rows) for x, ch in enumerate(row) if ch != BACKGROUND}
     chars = lambda uses: {ch for ch, name in grid.charmap.items() if name in uses}  # noqa: E731
     return Source(head, grid.width, grid.height, cells, chars(FIN_USES), chars(FILL_USES), chars(EYE_USES),

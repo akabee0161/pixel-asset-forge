@@ -127,6 +127,23 @@ class FetchTest(Base):
         self.assertEqual(self.fetch()[0], 0)
         self.assertEqual(self.record(), data)
 
+    def test_a_failed_write_keeps_the_video_that_was_there(self):
+        self.fetch(BODY, None, "--name", "アア")
+        folder = self.root / "build/aaa/swim"
+        for target, name in ((Path, "write_bytes"), (fm.os, "replace")):
+            with self.subTest(name):
+                with mock.patch.object(target, name, side_effect=OSError("容量不足")):
+                    self.assertEqual(self.fetch()[0], 2)
+                self.assertEqual([p.name for p in folder.iterdir()], ["video.webm"])
+                self.assertEqual((folder / "video.webm").read_bytes(), BODY)
+
+    def test_a_video_of_another_format_does_not_stay_beside_the_new_one(self):
+        folder = self.root / "build/aaa/swim"
+        folder.mkdir(parents=True)
+        (folder / "video.ogv").write_bytes(b"old")
+        self.assertEqual(self.fetch(BODY, None, "--name", "アア")[0], 0)
+        self.assertEqual([p.name for p in folder.iterdir()], ["video.webm"])
+
     def test_a_source_that_changed_since_the_record_is_refused(self):
         self.fetch(BODY, None, "--name", "アア")
         code, _, err = self.fetch(b"other", commons(body=b"other"))
@@ -254,6 +271,19 @@ class HostTest(Base):
                     fm.get_bytes(url)
         opened.assert_not_called()
 
+    def test_a_body_shorter_than_announced_is_refused(self):
+        # 途中で切れた動画の SHA-256 を記録すると、完全な動画で取り直せなくなる
+        for announced, ok in (("11", True), (None, True), ("12", False)):
+            response = mock.MagicMock()
+            response.__enter__.return_value = response
+            response.read.return_value = BODY
+            response.headers = {"Content-Length": announced} if announced else {}
+            with self.subTest(announced), mock.patch.object(fm.OPENER, "open", return_value=response):
+                if ok:
+                    self.assertEqual(fm.get_bytes("https://zenodo.org/a"), BODY)
+                else:
+                    with self.assertRaisesRegex(fm.MotionError, "途中で切れた"):
+                        fm.get_bytes("https://zenodo.org/a")
 
     def test_a_redirect_to_an_unknown_host_is_stopped_before_connecting(self):
         request = fm.urllib.request.Request("https://zenodo.org/a")
@@ -335,6 +365,21 @@ class FramesTest(Base):
         with mock.patch.object(fm, "MAX_FRAMES", 3):
             self.assertEqual(self.cut(4, "--start", 10)[0], 2)
         with mock.patch.object(fm, "save_record", side_effect=OSError("容量不足")):
+            self.assertEqual(self.cut(1, "--start", 10)[0], 2)
+        self.assertEqual(sorted(p.read_text() for p in (folder / "frames").iterdir()), ["old1", "old2"])
+        self.assertEqual(self.record(), before)
+
+    def test_new_frames_that_cannot_be_moved_keep_the_old_ones(self):
+        folder = self.prepare()
+        before = self.record()
+        real = Path.rename
+
+        def rename(path, target):
+            if Path(target) == folder / "frames" and path.name == "frames":  # 新しいコマを置く所だけ失敗する
+                raise OSError("移せない")
+            return real(path, target)
+
+        with mock.patch.object(Path, "rename", rename):
             self.assertEqual(self.cut(1, "--start", 10)[0], 2)
         self.assertEqual(sorted(p.read_text() for p in (folder / "frames").iterdir()), ["old1", "old2"])
         self.assertEqual(self.record(), before)

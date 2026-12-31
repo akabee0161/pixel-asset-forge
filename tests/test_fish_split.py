@@ -167,6 +167,29 @@ class SplitTest(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in out.glob("*.txt")), ["body.txt", "dorsal.txt", "eye.txt", "tail.txt"])
         self.assertEqual((out / "order.list").read_text(encoding="utf-8").split(), ["body", "dorsal", "tail", "eye"])
 
+    def test_a_derived_grid_gives_parts_that_can_be_read(self):
+        # 反転で作った派生ファイルの from・transform を部品に写すと、部品が読めなくなる
+        source = self.source()
+        derived = source.with_name("derived.txt")
+        derived.write_text("# from: small.txt\n# transform: mirror_x\n", encoding="utf-8")
+        out = temp_dir(self)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(fish_split.main([str(derived), "--out", str(out), "--parts", "tail", "dorsal"]), 0)
+        whole = fish_split.parse(derived)
+        for path in out.glob("*.txt"):
+            part = fish_split.parse(path)
+            self.assertEqual((part.type, part.width, part.height, part.charmap), ("fish", 12, 6, whole.charmap))
+
+    def test_rows_that_do_not_match_the_size_stop_with_2(self):
+        for rows in ([row[:-1] for row in SMALL], [row + "o" for row in SMALL], SMALL[:-1]):
+            with self.subTest(rows=rows):
+                out = temp_dir(self) / "out"
+                with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()) as err:
+                    code = fish_split.main([str(self.source(rows)), "--out", str(out), "--parts", "dorsal", "tail"])
+                self.assertEqual(code, 2)
+                self.assertIn("12x6", err.getvalue())
+                self.assertFalse(out.exists())
+
     def test_eye_box_keeps_eye_coloured_pixels_outside_it_in_the_body(self):
         rows = list(SMALL)
         rows[3] = ".ohhhhpho.of"  # 目の色だが目でない画素（ブルーギルの耳の黒い点のような）

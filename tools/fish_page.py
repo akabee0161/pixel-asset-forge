@@ -113,7 +113,8 @@ def build(grids: list[Grid], fish: list[dict], others: list[Grid] | None = None)
     # 載せた魚と、載せていない魚（他の場所）の組も含める。両方とも載せていない組は出さない
     compared = [(a, b, d) for a, b, d in pairs(grids + list(others or []), areas) if a in shown or b in shown]
     closest = "".join(
-        f"<tr><td>{a}+{b}</td><td>{"・".join(areas[i] or "-" for i in (a, b))}</td><td>{d:.3f}</td></tr>" for a, b, d in compared[:10]
+        f"<tr><td>{html.escape(f'{a}+{b}')}</td><td>{html.escape('・'.join(areas[i] or '-' for i in (a, b)))}</td><td>{d:.3f}</td></tr>"
+        for a, b, d in compared[:10]
     )
     return f"""<!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
