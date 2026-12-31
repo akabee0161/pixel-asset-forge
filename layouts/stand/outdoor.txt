@@ -1,0 +1,27 @@
+# layouts/outdoor.txt の上に立てる物（tools/tilemap.py --stand）。<型>/<名前> <列> <行> <根元の幅>
+#
+# 列と行は根元の左下のマス（16px、0 から）。ゲームの 1 マスは 32px なので、木・岩・人の根元は 2 マス、家は 8 マス。
+# 人が木の後ろと手前に立つ所、家と人の大きさの比、足もとの重なりの順を確かめる。
+
+stand/tree_0            0   3  2
+stand/tree_1           11   1  2
+stand/tree_2           16   3  2
+stand/bush_0           13   5  2
+stand/bush_2           26   3  2
+stand/house_w           2   7  8
+stand/tree_1           26   7  2
+stand/boulder_3        14   7  2
+unit/roran/down_base    4   9  2
+unit/roran/left_base   12   9  2
+stand/bush_1            2  11  2
+stand/tree_2            0  13  2
+stand/boulder_0        10  13  2
+unit/roran/up_base      8  13  2
+unit/roran/right_base  25  15  2
+stand/tree_0           24  17  2
+stand/tree_1            8  17  2
+stand/bush_0           10  17  2
+stand/bush_1           26  17  2
+stand/boulder_3        13  19  2
+stand/tree_2            0  19  2
+unit/roran/down_base    4  17  2

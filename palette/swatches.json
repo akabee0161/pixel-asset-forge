@@ -334,5 +334,93 @@
   "azure_base": {
     "hex": "#59b8ee",
     "note": "宝石の青の中"
+  },
+  "grasslt_hi": {
+    "hex": "#67a544",
+    "note": "草の葉（明）"
+  },
+  "grasslt_base": {
+    "hex": "#569539",
+    "note": "明るい草"
+  },
+  "grasslt_shadow": {
+    "hex": "#427a30",
+    "note": "明るい草の葉（陰）"
+  },
+  "mud_base": {
+    "hex": "#7e7060",
+    "note": "干潟の泥（中）"
+  },
+  "mudlt_base": {
+    "hex": "#6d6256",
+    "note": "濡れて暗い泥"
+  },
+  "mud_shadow": {
+    "hex": "#5e5246",
+    "note": "干潟の泥（暗）"
+  },
+  "fw_shore_shadow": {
+    "hex": "#58b0cc",
+    "note": "淡水の浅瀬の水（暗）"
+  },
+  "fw_shore_hi": {
+    "hex": "#c4f0f4",
+    "note": "淡水の浅瀬の水（明）"
+  },
+  "blossom_pink": {
+    "hex": "#e8a0b8",
+    "note": "桃色の花"
+  },
+  "broadleaf_ink": {
+    "hex": "#0f3024",
+    "note": "広葉樹の葉の縁"
+  },
+  "broadleaf_lit": {
+    "hex": "#58a85c",
+    "note": "広葉樹の葉（日の当たる所）"
+  },
+  "broadleaf_dark": {
+    "hex": "#17493a",
+    "note": "広葉樹の葉（陰）"
+  },
+  "stone_deep": {
+    "hex": "#565d6a",
+    "note": "冷たい灰（暗と最暗の間）"
+  },
+  "stone_mid": {
+    "hex": "#858d9a",
+    "note": "冷たい灰（中と暗の間）"
+  },
+  "stone_light": {
+    "hex": "#c0c7d0",
+    "note": "冷たい灰（明と中の間）"
+  },
+  "walnut_shadow": {
+    "hex": "#2e2118",
+    "note": "暗い木の茶"
+  },
+  "steelblue_hi": {
+    "hex": "#5a8dc0",
+    "note": "鋼の青の明"
+  },
+  "cobalt_hi": {
+    "hex": "#8cc8fc",
+    "note": "明るい空色"
+  },
+  "crimson_base": {
+    "hex": "#7a2f36",
+    "note": "暗い赤"
+  },
+  "ember_base": {
+    "hex": "#b2413c",
+    "note": "赤"
+  },
+  "rowan_hi": {
+    "hex": "#b07a4c",
+    "note": "明るい木の茶"
+  },
+  "auburn_hi": {
+    "hex": "#e0905e",
+    "note": "明るい赤茶"
   }
 }
