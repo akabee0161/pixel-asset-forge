@@ -73,7 +73,7 @@ cat assets/item/chest.txt
 
 | 行 | 意味 |
 |---|---|
-| `# type: item` | アセットの種類（`face` / `item` / `tile` / `unit` / `creature` / `stand`。`types/` のフォルダの名前） |
+| `# type: item` | アセットの種類（`face` / `item` / `tile` / `unit` / `creature` / `stand` / `scene`。`types/` のフォルダの名前） |
 | `# size: 16x16` | 幅×高さ。この後に16文字×16行が続く約束 |
 | `# light: upper-left` | 光源の向き。**ツールは使わない。描き手への約束**で、明るい色を左上に置く |
 | `# bg: transparent` | `.` の塗り方。`transparent` / `#rrggbb` / `gradient:#rrggbb->#rrggbb` |
@@ -266,6 +266,14 @@ cat sheets/roran.txt
 定義に `# frames: idle=2 walk=4 attack=3` の行を書くと、`sheet.py` が各状態の列数とシートの横幅を
 この宣言と照らし合わせ、食い違えば止まる。数はゲームの JSON の `sprites.map` と同じにする。
 
+戦わない人は、要る状態だけを宣言して、短いシートにできる（描き方は [`types/unit/SPEC.md`](../types/unit/SPEC.md)「戦わない人」）。
+
+| 宣言 | シートの行 |
+|---|---|
+| `# frames: idle=2` | 1 行。正面で立つだけ |
+| `# frames: idle=2 walk=4` | 5 行。正面で立つ 1 行と、歩き（下・上・左・右） |
+| `# frames: idle=2 walk=4 attack=3` | 12 行。3 状態 × 4 方向 |
+
 - `build/sheets/roran.png`（128×384）：**ゲームに渡す成果物**
 - `build/sheets/roran_preview.png`：目視用。**赤い横線が足元 y=30**（48px のコマでは y=46）、青い縦線が左右中心。
   コマ間で足元が1pxずれるとアニメがガタつくが、1コマの拡大画像では分からない
@@ -426,6 +434,7 @@ seed/face32.py             リポジトリ化前の原型。もう使ってい�
 | `unit`（マップ上のキャラ） | 1体24コマ（ロラン）＋素体（男性・女性、各4方向） | 32x32 | [`types/unit/SPEC.md`](../types/unit/SPEC.md) |
 | `creature`（大きめのキャラ） | 2体6コマ（ドラゴンの正面4コマとうしろ姿、ミミズク） | 自由（実績 24〜104px） | [`types/creature/SPEC.md`](../types/creature/SPEC.md) |
 | `stand`（マスからはみ出す物） | 9点（木3・茂み3・岩2・家1） | 自由（幅は偶数） | [`types/stand/SPEC.md`](../types/stand/SPEC.md) |
+| `scene`（横から見た背景の部品） | 5点（砂の底2・草・岩・遠くの景色） | 64px まで（遠くの景色は幅 135） | [`types/scene/SPEC.md`](../types/scene/SPEC.md) |
 
 **「正」はテキストで、PNG は生成物。** 絵を変えるときに編集するのは `assets/**/*.txt` だけで、
 PNG を直接編集しない。
@@ -440,7 +449,7 @@ Claude Code をこのリポジトリで起動して依頼する。Claude は `CL
 
 ### 4.1 依頼の前に決めること
 
-- **型**：`face` / `item` / `tile` / `unit` / `creature` / `stand` のどれか。これ以外の型は未定義で、
+- **型**：`face` / `item` / `tile` / `unit` / `creature` / `stand` / `scene` のどれか。これ以外の型は未定義で、
   寸法から決める必要がある（Claude は勝手に決めず、確認してくる）
 - **何を描くか**：名前と、見た目の要点（素材、色、状態）
 - **どこで使うか**：どのタイルの上・隣に置くか、どのマップに入るか。見え方の判断に効く
@@ -537,13 +546,13 @@ Claude は自分が何を描いたか知っているので、そう見えてし�
 
 | | |
 |---|---|
-| **確定** | 解像度 `face` = 32x32、`item` = 16x16（役割アイコンは 32x32 でもよい）、`tile` = 16x16、`unit` = 32x32、`creature`・`stand` = 自由 |
+| **確定** | 解像度 `face` = 32x32、`item` = 16x16（役割アイコンは 32x32 でもよい）、`tile` = 16x16、`unit` = 32x32、`creature`・`stand` = 自由、`scene` = 64px まで（遠くの景色は幅 135） |
 | **確定** | `tile` はシームレス。全周に輪郭を回さない |
 | **確定** | `unit` は足元 y=30・左右中央・背丈24〜26px。シート定義は `sheets/` に置く（`assets/` 不可） |
 | **未確定** | 目指す絵柄（「SFC世代相当」以上の指定はない） |
 | **未確定** | アセットあたりの色数上限。`# max_colors:` は実装済みだがどのアセットでも未使用 |
 | **未確定** | マスターパレットの具体的な色 |
-| **未確定** | `face` / `item` / `tile` / `unit` / `creature` / `stand` 以外の型と、その解像度（`scene`・`fish` は承認済みで、これから足す） |
+| **未確定** | `face` / `item` / `tile` / `unit` / `creature` / `stand` / `scene` 以外の型と、その解像度（`fish` は承認済みで、これから足す） |
 | **未確定** | `unit` で許す最小の線幅（0.796倍表示で1pxの刃が消えた。[実測](2026-09-23-findings.md#ゲームに入れて分かったこと)。0.796倍はゲーム側で修正予定の経過的な課題で、いずれ縮小されなくなる） |
 | **未確定** | `tile` をゲームへどう渡すか（1枚ずつの PNG / タイルセット / マップの完成品）。`tilemap.py` は検証用 |
 
