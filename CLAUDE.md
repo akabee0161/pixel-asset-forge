@@ -12,6 +12,7 @@
   絵柄は散文ではなく reference で揃える。`reference/` があるのは `face` だけなので、ほかの型は SPEC に書いた手本の絵（`assets/<type>/`）を読む。
   入力が illust-asset-forge のイラスト（顔と全身絵）のときは、SPEC の「入力がイラストのときの設定シート」で段階 0 を作る。
   `unit` の手本は `assets/unit/roran/`（部品で組んだ剣と盾のユニット）、複製の土台は `types/unit/base/` の素体（`male_*`・`female_*`）。
+  魚は、部品を直して `fish_compose.py` でコマを組む。組んだコマ（`assets/fish/<ID>/`）は手で直さない。
   新しい `unit` は `types/unit/SPEC.md` の「描く手順」（確認ポイント CP0〜CP4）どおりに描く。
 - **下描きの図形は、最初の一手にだけ使う。正は升目。** `tools/draft.py` は楕円・多角形・線を点の絵に落とし、`build/draft/` に升目を出す（`assets/` には書かない）。
   気に入った升目を `assets/` に写したら、そこから先は升目を直す。下描きのファイルは捨ててよい（forge に残すのは見本の `drafts/dragon.py` だけ）。
@@ -76,9 +77,16 @@
 .venv/bin/python tools/phone_sheet.py order compose/roran.json build/phone  # スマホで見る PNG（部品を奥→手前。今の絵と案を並べる diff・cmp もある。--help）
 .venv/bin/python tools/reorder.py compose/roran.json OUT.json left sword,sword_hand,CORE,hair_roran,shield_hand,shield  # ある向きの重なり順だけを変えた compose の設定の写し
 .venv/bin/python tools/unit_picker.py PICKER.json --out build/picker/roran.html  # unit の部品の案を組み合わせて選ぶページ（CP1 で必須。設定の形は tools/unit_picker.py の docstring）
+.venv/bin/python tools/fish_split.py types/fish/base/koi_gray.txt --out DIR  # 灰色の魚の絵を部品に分ける（--parts でひれの塊に名前を当てる）
+.venv/bin/python tools/fish_compose.py compose/fish/koi.json --check  # 魚のコマが部品から組んだものと同じか（--check を外すと書く）
+.venv/bin/python tools/fish_check.py          # fish の大きさ・輪郭・余白・口の線
+.venv/bin/python tools/silhouette_check.py    # 影の似た魚の組（似ていてよい組は checks/fish_similar.json に理由つきで書く）
+.venv/bin/python tools/fish_page.py           # 魚の見え方と動きを並べるページ（build/fish.html）
+.venv/bin/python tools/fish_sheet.py          # 魚のコマを 1 匹 1 枚のシートにする（build/fish/。export.py も呼ぶ）
+.venv/bin/python tools/fish_motion.py --help  # 魚の動画から動きの資料を作る（手順は types/fish/MOTION.md。動画はリポジトリに入れない）
 .venv/bin/python tools/sets.py                # 16px の部品を組んで物を出す（build/sets/）
 .venv/bin/python tools/contact_sheet.py       # build/contact_sheet.png
-.venv/bin/python tools/export.py MAP DEST     # 対応表どおりにゲームへ書き出す（docs/guide.md 2.11）
+.venv/bin/python tools/export.py MAP DEST     # 対応表どおりにゲームへ書き出す（docs/guide.md 2.12）
 .venv/bin/python tools/face_down.py IMG N OUT_PREFIX  # 拡大されたドット絵の顔を N 升に戻す
 .venv/bin/python tools/present.py OUT.png A.txt B.txt --ref face.png  # 案を並べて見せる画像
 .venv/bin/python -m unittest discover -s tests  # tools/ を触ったとき
@@ -188,14 +196,13 @@ README と docs/guide.md は「リポジトリの使い方」を書く場所な�
 
 `docs/HANDOFF.md` の「3. 未確定のこと」を参照。
 
-**確定済み:** 解像度は `face` = 32x32、`item` = 16x16（役割アイコンは 32x32 でもよい）、`tile` = 16x16、`unit` = 32x32、`creature` = 自由（実績 24〜104px）、`stand` = 自由（幅は偶数）、`scene` = 64px まで（遠くの景色は幅 135）。
+**確定済み:** 解像度は `face` = 32x32、`item` = 16x16（役割アイコンは 32x32 でもよい）、`tile` = 16x16、`unit` = 32x32、`creature` = 自由（実績 24〜104px）、`stand` = 自由（幅は偶数）、`scene` = 64px まで（遠くの景色は幅 135）、`fish` = 32x16・24x24・48x24・80x40。
 `tile` はシームレス（全周に輪郭を回さない）。
 `unit` は足元 y=30・左右中央・背丈24〜26px（子供などは設定の `height` で変える。`types/unit/SPEC.md`「戦わない人」）で、シート定義は `sheets/` に置く
 （`assets/` の下に置くと `validate.py` / `render.py` がグリッドとして読んで落ちる）。
 
 **未確定:** 目指す絵柄、アセットあたりの色数上限（`# max_colors:` は実装済みだが
 どのアセットでも未使用）、マスターパレットの具体的な色、
-`face` / `item` / `tile` / `unit` / `creature` / `stand` / `scene` 以外の型の一覧、未定義の型の解像度
-（`fish` は 2026-12-30 に依頼者が承認済みで、これから足す。`docs/2026-12-30-backport-from-games-spec.md`「新しい型と大きさ」）、
+`face` / `item` / `tile` / `unit` / `creature` / `stand` / `scene` / `fish` 以外の型の一覧、未定義の型の解像度、
 `tile` をゲームへどう渡すか。必要になったら確認を取る。
 `unit` の最小の線幅は決めない（縮小を理由に絵を変えない。倍率はゲーム側で直す。2026-11-05 依頼者）。
