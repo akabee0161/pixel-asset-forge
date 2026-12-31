@@ -4,7 +4,7 @@ A toolkit that builds pixel art for games from plain-text grids. One character i
 
 *[日本語の README](README.md)*
 
-<img src="docs/images/field.png" width="400" alt="A grassland map"> <img src="docs/images/roran_walk.gif" alt="A character walking in four directions">
+<img src="docs/images/field.png" width="400" alt="A map of grassland with a house, trees, a river, and people"> <img src="docs/images/roran_walk.gif" alt="A character walking in four directions">
 
 Both were made from text grids in this repository. For example, the 16 lines on the left become the sword on the right.
 
@@ -35,7 +35,7 @@ Both were made from text grids in this repository. For example, the 16 lines on 
 
 - **Sketch:** reduce shapes such as ellipses and polygons to an outlined pixel art grid, then edit the grid from there
 - **Draw:** build PNGs of faces, items, terrain, characters, and larger creatures from grids
-- **Assemble:** lay terrain out as a map to check the seams, and stack body, hair, and equipment parts into walking and attacking frames
+- **Assemble:** lay terrain out as a map to check the seams, stand trees, houses, and people on it to check size and overlap, and stack body, hair, and equipment parts into walking and attacking frames
 - **Check:** test sizes, allowed colors, how easily neighboring colors can be told apart, and more
 - **Export:** copy only the images listed in a mapping file into the game's folder
 

@@ -37,7 +37,7 @@
   2. `--repeat` で**反復が格子に見えないか**（`plain` は房が整列して壁紙になった）
   3. `--layout` で組んだマップで**別の物に見えないか**（切り株が木箱、井戸が手提げ桶、
      道標が台に見えた。拡大画像1枚では、自分が何を描いたか知っているので気付けない）
-  **目視の締めは必ず `--layout` のマップにすること。**
+  **目視の締めは必ず `--layout` のマップにすること。** マスからはみ出す物（`stand`）は、`--stand` で地面と人に並べて見る。
 - **`unit` 型も1枚の目視では終わらない。`tools/sheet.py` のプレビューと、ゲームで動かすこと。**
   1. プレビューの**赤い足元ライン(y=30)**。コマ間で足元や中心が1pxずれるとアニメがガタつくが、
      1コマの拡大画像では絶対に分からない
@@ -84,8 +84,9 @@
 .venv/bin/python -m unittest discover -s tests  # tools/ を触ったとき
 ```
 
-`tilemap.py --layout layouts/{example,field,castle_interior,objects}.txt` でマップを組む。1 マスに `a+b` で重ね（b が手前）、`a+b@nw` で b の左上の 4 分の 1 だけを置ける（`nw`・`ne`・`sw`・`se`）。
-新しいセットを作ったら、その全点を置いたレイアウトを `layouts/` に足すこと。`tilemap.py --unplaced` で確かめる。
+`tilemap.py --layout layouts/{example,field,castle_interior,objects,outdoor}.txt` でマップを組む。1 マスに `a+b` で重ね（b が手前）、`a+b@nw` で b の左上の 4 分の 1 だけを置ける（`nw`・`ne`・`sw`・`se`）。
+`--stand layouts/stand/outdoor.txt` を足すと、その地面の上に、はみ出す物と人を足もとの奥から順に立てる（表は 1 行に `<型>/<名前> <列> <行> <根元の幅>`）。
+新しいセットを作ったら、その全点を置いたレイアウトを `layouts/` に足すこと（`stand` は `layouts/stand/` の表に）。`tilemap.py --unplaced`・`--type stand --unplaced` で確かめる。
 
 初回のみ（Python 3.14 を uv で。uv が無ければ先に[インストール手順](https://docs.astral.sh/uv/getting-started/installation/)どおりに入れる）: `uv python install 3.14 && uv venv --python 3.14 .venv && uv pip install --python .venv/bin/python -r requirements.txt`
 
@@ -187,14 +188,14 @@ README と docs/guide.md は「リポジトリの使い方」を書く場所な�
 
 `docs/HANDOFF.md` の「3. 未確定のこと」を参照。
 
-**確定済み:** 解像度は `face` = 32x32、`item` = 16x16（役割アイコンは 32x32 でもよい）、`tile` = 16x16、`unit` = 32x32、`creature` = 自由（実績 24〜104px）。
+**確定済み:** 解像度は `face` = 32x32、`item` = 16x16（役割アイコンは 32x32 でもよい）、`tile` = 16x16、`unit` = 32x32、`creature` = 自由（実績 24〜104px）、`stand` = 自由（幅は偶数）。
 `tile` はシームレス（全周に輪郭を回さない）。
 `unit` は足元 y=30・左右中央・背丈24〜26px で、シート定義は `sheets/` に置く
 （`assets/` の下に置くと `validate.py` / `render.py` がグリッドとして読んで落ちる）。
 
 **未確定:** 目指す絵柄、アセットあたりの色数上限（`# max_colors:` は実装済みだが
 どのアセットでも未使用）、マスターパレットの具体的な色、
-`face` / `item` / `tile` / `unit` / `creature` 以外の型の一覧、未定義の型の解像度
-（`stand`・`scene`・`fish` は 2026-12-30 に依頼者が承認済みで、これから足す。`docs/2026-12-30-backport-from-games-spec.md`「新しい型と大きさ」）、
+`face` / `item` / `tile` / `unit` / `creature` / `stand` 以外の型の一覧、未定義の型の解像度
+（`scene`・`fish` は 2026-12-30 に依頼者が承認済みで、これから足す。`docs/2026-12-30-backport-from-games-spec.md`「新しい型と大きさ」）、
 `tile` をゲームへどう渡すか。必要になったら確認を取る。
 `unit` の最小の線幅は決めない（縮小を理由に絵を変えない。倍率はゲーム側で直す。2026-11-05 依頼者）。

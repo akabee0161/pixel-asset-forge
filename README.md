@@ -4,7 +4,7 @@
 
 *A toolkit that builds pixel art for games from plain-text grids, one character per pixel. → [English README](README.en.md)*
 
-<img src="docs/images/field.png" width="400" alt="草原のマップ"> <img src="docs/images/roran_walk.gif" alt="4方向に歩くキャラクター">
+<img src="docs/images/field.png" width="400" alt="家と木と川のある草地に、人が立っているマップ"> <img src="docs/images/roran_walk.gif" alt="4方向に歩くキャラクター">
 
 どちらも、このリポジトリの文字のグリッドから作った絵です。たとえば剣は、左の16行から右の絵になります。
 
@@ -35,7 +35,7 @@
 
 - **下描きする:** 楕円や多角形で描いた形を、輪郭の付いたドット絵のグリッドに落とす。そこから先はグリッドを直す
 - **描く:** 顔・小物・地形・キャラクター・大きめの生き物のグリッドから PNG を作る
-- **組む:** 地形をマップに並べて継ぎ目を確かめ、キャラクターは体・髪・装備の部品を重ねて、歩きや攻撃のコマにする
+- **組む:** 地形をマップに並べて継ぎ目を確かめ、その上に木や家と人を立てて大きさと重なりを見る。キャラクターは体・髪・装備の部品を重ねて、歩きや攻撃のコマにする
 - **調べる:** 大きさ、使ってよい色、隣り合う色の見分けやすさなどを機械で検査する
 - **渡す:** 対応表に書いた絵だけを、ゲームのフォルダへまとめて書き出す
 
