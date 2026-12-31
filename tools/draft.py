@@ -198,9 +198,9 @@ def assign_letters(drafts: dict[str, Draft], pal, chosen: dict[str, str]) -> dic
 
 def grid_text(d: Draft, type_: str, letters: dict[str, str], source: str) -> str:
     entries = [f"{letter}={name}" for name, letter in letters.items() if name in d.colours()]
-    lines = [f"# {source} の下描きから書き出した升目", f"# type: {type_}", f"# size: {d.width}x{d.height}",
+    lines = [f"# source: {source}（下描き）", f"# type: {type_}", f"# size: {d.width}x{d.height}",
              "# light: upper-left", "# bg: transparent"]
-    lines += [f"# map: {' '.join(entries[i:i + 4])}" for i in range(0, len(entries), 4)]
+    lines += [f"# map: {' '.join(entries[i:i + 4])}" for i in range(0, len(entries), 4)] or ["# map:"]
     lines += ["".join(BACKGROUND if c is None else letters[c] for c in row) for row in d.cells]
     return "\n".join(lines) + "\n"
 
@@ -240,6 +240,21 @@ def check_colours(name: str, d: Draft, type_: str, pal) -> list[str]:
     return sorted(c for c in d.colours() if is_literal(c))
 
 
+def output_paths(names, out: Path, scale: int) -> dict[str, tuple[Path, Path, Path]]:
+    """名前 → (等倍 PNG, 拡大 PNG, 升目)。書き出し先の外に出る名前と、同じファイルになる名前で止める。"""
+    paths = {n: (out / f"{n}.png", out / f"{n}_x{scale}.png", out / f"{n}.txt") for n in names}
+    owner: dict[Path, str] = {}
+    for name, files in paths.items():
+        for path in files:
+            real = path.resolve()  # リンクの先まで見る
+            if real.parent != out:
+                raise GridError(f"{name}: 書き出し先の外（{real}）になる。名前に / や .. を使わない")
+            if real in owner:
+                raise GridError(f"{owner[real]} と {name} が同じファイル（{real.name}）になる")
+            owner[real] = name
+    return paths
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("script", type=Path, help="下描きのファイル（TYPE と drafts() を持つ Python）")
@@ -256,7 +271,8 @@ def main(argv: list[str] | None = None) -> int:
             raise GridError("assets/ には書かない。気に入った升目を、build/draft/ から手で写す")
         type_, chars, drafts = load_script(args.script)
         again = load_script(args.script)[2]
-        changed = [n for n in drafts if n not in again or drafts[n].cells != again[n].cells]
+        changed = sorted(drafts.keys() ^ again.keys())
+        changed += [n for n in drafts if n in again and drafts[n].cells != again[n].cells]
         if changed:
             raise GridError(f"描くたびに変わる: {', '.join(changed)}（乱数の種を固定する）")
         pal = palette_mod.load()
@@ -264,15 +280,15 @@ def main(argv: list[str] | None = None) -> int:
             raise GridError(f"型 {type_!r} は未定義です（types/{type_}/ がありません）")
         literals = {name: check_colours(name, d, type_, pal) for name, d in drafts.items()}
         letters = assign_letters(drafts, pal, chars)
+        paths = output_paths(drafts, out, args.scale)
         out.mkdir(parents=True, exist_ok=True)
         for name, d in drafts.items():
             if args.only not in name:
                 continue
+            small, big, grid = paths[name]
             image = picture(d, pal)
-            image.save(out / f"{name}.png")
-            big = out / f"{name}_x{args.scale}.png"
+            image.save(small)
             image.resize((d.width * args.scale, d.height * args.scale), Image.NEAREST).save(big)
-            grid = out / f"{name}.txt"
             if literals[name]:
                 grid.unlink(missing_ok=True)  # 色が決まる前の古い升目を残さない
                 print(f"ok   {name} -> {display(big)}（升目なし。用途の色でない色: {', '.join(literals[name])}）")

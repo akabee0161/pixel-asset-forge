@@ -112,8 +112,8 @@ class MainTest(unittest.TestCase):
         self.dir = Path(tmp.name)
         self.out = self.dir / "out"
 
-    def run_main(self, body: str, *args: str) -> tuple[int, str]:
-        script = self.dir / "sample.py"
+    def run_main(self, body: str, *args: str, script: str = "sample.py") -> tuple[int, str]:
+        script = self.dir / script
         script.write_text("from draft import Draft\n" + body, encoding="utf-8")
         out = io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
@@ -176,6 +176,50 @@ class MainTest(unittest.TestCase):
         self.assertIn("noise", out)
         code, out = self.run_main(body.replace("def drafts", "random.seed(1)\ndef drafts"))
         self.assertEqual(code, 0, out)
+
+    def test_a_picture_that_appears_only_in_the_second_run_stops(self):
+        body = ("from pathlib import Path\nTYPE = 'unit'\ndef drafts():\n"
+                "    seen = Path(__file__).with_suffix('.seen')\n    names = ['base', 'extra'] if seen.exists() else ['base']\n"
+                "    seen.touch()\n    return {n: Draft(1, 1) for n in names}\n")
+        code, out = self.run_main(body)
+        self.assertEqual(code, 1)
+        self.assertIn("extra", out)
+
+    def test_an_empty_picture_still_gives_a_readable_grid(self):
+        code, out = self.run_main("TYPE = 'unit'\ndef drafts():\n    return {'empty': Draft(2, 1)}\n")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(parse(self.out / "empty.txt").rows, [".."])
+
+    def test_a_script_name_with_a_colon_still_gives_a_readable_grid(self):
+        code, out = self.run_main(self.one(SKIN), script="sketch-v1:front.py")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(parse(self.out / "ball.txt").type, "unit")
+
+    def test_a_name_that_leaves_the_output_folder_stops_before_writing(self):
+        kept = self.dir / "kept.txt"
+        kept.write_text("手で直した升目", encoding="utf-8")
+        for colour in (SKIN, "#112233"):  # 升目を書く道と、消す道
+            for name in ("../kept", str(self.dir / "kept")):
+                code, out = self.run_main(self.one(colour).replace("'ball'", repr(name)))
+                self.assertEqual(code, 1, out)
+                self.assertEqual(kept.read_text(encoding="utf-8"), "手で直した升目")
+        self.assertEqual(list(self.out.glob("*")), [])
+
+    def test_a_link_that_leaves_the_output_folder_stops(self):
+        kept = self.dir / "kept.txt"
+        kept.write_text("手で直した升目", encoding="utf-8")
+        self.out.mkdir()
+        (self.out / "ball.txt").symlink_to(kept)
+        self.assertEqual(self.run_main(self.one(SKIN))[0], 1)
+        self.assertEqual(kept.read_text(encoding="utf-8"), "手で直した升目")
+
+    def test_pictures_that_would_share_a_file_stop_before_writing(self):
+        body = "TYPE = 'unit'\ndef drafts():\n    return {'a': Draft(1, 1), 'a_x8': Draft(1, 1)}\n"
+        code, out = self.run_main(body)
+        self.assertEqual(code, 1)
+        self.assertIn("a_x8.png", out)
+        self.assertEqual(list(self.out.glob("*")), [])
+        self.assertEqual(self.run_main(body, "--scale", "4")[0], 0)
 
     def test_never_writes_under_assets(self):
         code, out = self.run_main(self.one(SKIN), "--out", str(REPO_ROOT / "assets" / "unit" / "draft"))
