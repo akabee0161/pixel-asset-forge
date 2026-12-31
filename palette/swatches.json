@@ -258,5 +258,81 @@
   "pale_shadow": {
     "hex": "#d8a592",
     "note": "白い肌色の暗"
+  },
+  "scarlet_hi": {
+    "hex": "#ff7a5c",
+    "note": "鮮やかな赤の明"
+  },
+  "scarlet_base": {
+    "hex": "#e2453c",
+    "note": "鮮やかな赤の中"
+  },
+  "scarlet_shadow": {
+    "hex": "#a92a3c",
+    "note": "鮮やかな赤の暗"
+  },
+  "custard_base": {
+    "hex": "#ffe3a8",
+    "note": "卵色の中"
+  },
+  "custard_shadow": {
+    "hex": "#f2bd6e",
+    "note": "卵色の暗"
+  },
+  "amber_base": {
+    "hex": "#ffb03a",
+    "note": "明るい橙の中"
+  },
+  "amber_shadow": {
+    "hex": "#f08327",
+    "note": "明るい橙の暗"
+  },
+  "ivory_base": {
+    "hex": "#fff3d0",
+    "note": "象牙色の中"
+  },
+  "ivory_shadow": {
+    "hex": "#d9b36a",
+    "note": "象牙色の暗"
+  },
+  "lemon_hi": {
+    "hex": "#ffd84a",
+    "note": "明るい黄の明"
+  },
+  "lemon_base": {
+    "hex": "#ffd23e",
+    "note": "明るい黄の中"
+  },
+  "lemon_shadow": {
+    "hex": "#d99a1e",
+    "note": "明るい黄の暗"
+  },
+  "wine_base": {
+    "hex": "#7d1c34",
+    "note": "ワイン色の中"
+  },
+  "blush_base": {
+    "hex": "#ff9d9d",
+    "note": "ほおの桃色の中"
+  },
+  "pure_white": {
+    "hex": "#ffffff",
+    "note": "真っ白"
+  },
+  "nut_hi": {
+    "hex": "#ecca9a",
+    "note": "木の実の茶の明"
+  },
+  "nut_base": {
+    "hex": "#b0713f",
+    "note": "木の実の茶の中"
+  },
+  "nut_shadow": {
+    "hex": "#7e4a2c",
+    "note": "木の実の茶の暗"
+  },
+  "azure_base": {
+    "hex": "#59b8ee",
+    "note": "宝石の青の中"
   }
 }

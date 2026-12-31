@@ -1,0 +1,127 @@
+{
+  "dragon_scale_hi": {
+    "swatch": "scarlet_hi",
+    "kind": "creature",
+    "note": "小さなドラゴンの体の明（左上の光・口もと）"
+  },
+  "dragon_scale_base": {
+    "swatch": "scarlet_base",
+    "kind": "creature",
+    "note": "小さなドラゴンの体の中"
+  },
+  "dragon_scale_shadow": {
+    "swatch": "scarlet_shadow",
+    "kind": "creature",
+    "note": "小さなドラゴンの体の暗（右下の縁・羽の骨）"
+  },
+  "dragon_belly_base": {
+    "swatch": "custard_base",
+    "kind": "creature",
+    "note": "小さなドラゴンの腹"
+  },
+  "dragon_belly_shadow": {
+    "swatch": "custard_shadow",
+    "kind": "creature",
+    "note": "小さなドラゴンの腹の横じま"
+  },
+  "dragon_wing_base": {
+    "swatch": "amber_base",
+    "kind": "creature",
+    "note": "小さなドラゴンの羽の膜・耳のひれ・しっぽの先の中"
+  },
+  "dragon_wing_shadow": {
+    "swatch": "amber_shadow",
+    "kind": "creature",
+    "note": "小さなドラゴンの羽の膜の暗"
+  },
+  "dragon_horn": {
+    "swatch": "ivory_base",
+    "kind": "creature",
+    "note": "小さなドラゴンの角と羽の爪"
+  },
+  "dragon_spike": {
+    "swatch": "lemon_hi",
+    "kind": "creature",
+    "note": "小さなドラゴンの頭と背のとげ"
+  },
+  "dragon_mouth": {
+    "swatch": "wine_base",
+    "kind": "mouth",
+    "note": "小さなドラゴンの鼻と口"
+  },
+  "dragon_cheek": {
+    "swatch": "blush_base",
+    "kind": "creature",
+    "note": "小さなドラゴンのほお"
+  },
+  "dragon_eye_shine": {
+    "swatch": "pure_white",
+    "kind": "eye",
+    "note": "小さなドラゴンの目の光。目の黒は contour"
+  },
+  "eagle_owl_feather_base": {
+    "swatch": "nut_base",
+    "kind": "creature",
+    "note": "ミミズクの羽と体の中"
+  },
+  "eagle_owl_feather_shadow": {
+    "swatch": "nut_shadow",
+    "kind": "creature",
+    "note": "ミミズクの羽と体の暗（縁・まゆ）"
+  },
+  "eagle_owl_feather_hi": {
+    "swatch": "nut_hi",
+    "kind": "creature",
+    "note": "ミミズクの胸と耳羽の内側"
+  },
+  "eagle_owl_quill": {
+    "swatch": "ivory_shadow",
+    "kind": "creature",
+    "note": "ミミズクの広げた羽の筋"
+  },
+  "eagle_owl_face": {
+    "swatch": "ivory_base",
+    "kind": "creature",
+    "note": "ミミズクの顔のまるい白"
+  },
+  "eagle_owl_beak_base": {
+    "swatch": "amber_base",
+    "kind": "creature",
+    "note": "ミミズクのくちばしと足"
+  },
+  "eagle_owl_beak_hi": {
+    "swatch": "lemon_hi",
+    "kind": "creature",
+    "note": "ミミズクのくちばしの明"
+  },
+  "eagle_owl_iris": {
+    "swatch": "lemon_base",
+    "kind": "eye",
+    "note": "ミミズクの目の黄。瞳の黒は contour"
+  },
+  "eagle_owl_eye_shine": {
+    "swatch": "pure_white",
+    "kind": "eye",
+    "note": "ミミズクの目の光"
+  },
+  "eagle_owl_crown_base": {
+    "swatch": "lemon_hi",
+    "kind": "ornament",
+    "note": "ミミズクの王冠の中"
+  },
+  "eagle_owl_crown_shadow": {
+    "swatch": "lemon_shadow",
+    "kind": "ornament",
+    "note": "ミミズクの王冠の輪の暗"
+  },
+  "eagle_owl_jewel_red": {
+    "swatch": "scarlet_base",
+    "kind": "ornament",
+    "note": "ミミズクの王冠の赤い宝石"
+  },
+  "eagle_owl_jewel_blue": {
+    "swatch": "azure_base",
+    "kind": "ornament",
+    "note": "ミミズクの王冠の青い宝石"
+  }
+}
