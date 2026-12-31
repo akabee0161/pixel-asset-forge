@@ -126,6 +126,8 @@ def read_stands(path: Path) -> list[Stand]:
         text = path.read_text(encoding="utf-8")
     except OSError as exc:
         raise GridError(f"{path}: cannot read: {exc}") from None
+    except UnicodeDecodeError as exc:
+        raise GridError(f"{path}: not UTF-8: {exc}") from None
     stands = []
     for lineno, line in enumerate(text.splitlines(), start=1):
         if not line.strip() or line.lstrip().startswith("#"):
@@ -195,12 +197,13 @@ def read_layout(path: Path) -> list[list[str | None]]:
 def unplaced(tile_dir: Path, layout_dir: Path) -> list[str]:
     """どのレイアウト（layout_dir/*.txt）にも置かれていないタイルの名前（名前順）。
 
-    立てる物の表（layout_dir/stand/*.txt）に置いた物も数える。重ねたタイル（``a+b``）も、4 分の 1 だけ置いたタイル（``b@nw``）も、置かれているとみなす。
+    立てる物の表（layout_dir/stand/*.txt）に置いた物も数える（stand 型は、この表だけを見る）。重ねたタイル（``a+b``）も、4 分の 1 だけ置いたタイル（``b@nw``）も、置かれているとみなす。
     layout_dir が無いときは止める（全部を「置かれていない」と言わない）。"""
     if not layout_dir.is_dir():
         raise SystemExit(f"error: no layout directory: {layout_dir}")
-    placed = {name for path in sorted(layout_dir.glob("*.txt")) for row in read_layout(path) for cell in row if cell
-              for name, _ in cell_layers(cell)}
+    # stand はマップのマスには敷かない。マップにある同じ名前（tree）は、地面のタイルの方
+    layouts = [] if tile_dir.name == "stand" else sorted(layout_dir.glob("*.txt"))
+    placed = {name for path in layouts for row in read_layout(path) for cell in row if cell for name, _ in cell_layers(cell)}
     prefix = f"{tile_dir.name}/"
     placed |= {stand.name.removeprefix(prefix) for path in sorted((layout_dir / "stand").glob("*.txt"))
                for stand in read_stands(path) if stand.name.startswith(prefix)}

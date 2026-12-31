@@ -273,6 +273,16 @@ class UnplacedTest(unittest.TestCase):
         (self.layouts / "stand" / "a.txt").write_text("tile/river_v 0 0\nstand/plain 0 0\nunit/set/rock_nw 1 1\n", encoding="utf-8")
         self.assertEqual(tilemap.unplaced(self.tiles, self.layouts), ["set/rock_nw"])
 
+    def test_a_stand_is_placed_only_by_a_stand_table(self):
+        """地面のマップにある同じ名前のタイル（tree）を、stand の置き忘れと取り違えない。"""
+        stands = self.tiles.parent / "stand"
+        stands.mkdir()
+        (stands / "plain.txt").write_text("# placeholder\n", encoding="utf-8")
+        self.assertEqual(tilemap.unplaced(stands, self.layouts), ["plain"])   # a.txt の plain は地面のタイル
+        (self.layouts / "stand").mkdir()
+        (self.layouts / "stand" / "a.txt").write_text("stand/plain 0 0\n", encoding="utf-8")
+        self.assertEqual(tilemap.unplaced(stands, self.layouts), [])
+
     def test_a_missing_layout_dir_stops_instead_of_listing_every_tile(self):
         with self.assertRaises(SystemExit):
             tilemap.unplaced(self.tiles, self.layouts / "nowhere")
@@ -290,7 +300,7 @@ class MainTest(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         source = (REPO_ROOT / "tests" / "fixtures" / "river_v_first_version.txt").read_text(encoding="utf-8")
-        for rel in ("tile/set/river_v.txt", "stand/tree.txt"):
+        for rel in ("tile/set/river_v.txt", "stand/tree.txt", "item/coin.txt"):
             path = self.root / rel
             path.parent.mkdir(parents=True)
             path.write_text(source, encoding="utf-8")
@@ -318,9 +328,10 @@ class MainTest(unittest.TestCase):
     def test_type_chooses_the_folder_for_unplaced(self):
         layouts = self.root / "layouts"
         layouts.mkdir()
-        (layouts / "map.txt").write_text("tree\n", encoding="utf-8")
+        (layouts / "map.txt").write_text("coin\n", encoding="utf-8")
         with mock.patch.object(tilemap, "LAYOUT_DIR", layouts):
-            self.assertEqual(self.run_main("--type", "stand", "--unplaced"), 0)
+            self.assertEqual(self.run_main("--type", "item", "--unplaced"), 0)
+            self.assertEqual(self.run_main("--type", "stand", "--unplaced"), 1)
             self.assertEqual(self.run_main("--unplaced"), 1)
 
     def test_stand_needs_a_layout_and_draws_over_it(self):
@@ -337,6 +348,8 @@ class MainTest(unittest.TestCase):
         layout = self.root / "map.txt"
         layout.write_text("set/river_v\n", encoding="utf-8")
         table = self.root / "stands.txt"
+        self.assertEqual(self.run_main("--layout", str(layout), "--stand", str(table)), 1)
+        table.write_bytes(b"#\xff\n")   # UTF-8 でない
         self.assertEqual(self.run_main("--layout", str(layout), "--stand", str(table)), 1)
         table.write_text("stand/nowhere 0 0\n", encoding="utf-8")
         self.assertEqual(self.run_main("--layout", str(layout), "--stand", str(table)), 1)
