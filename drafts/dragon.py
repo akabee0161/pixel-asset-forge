@@ -25,9 +25,9 @@ CHARS = {
 SIZES = {
     "small": dict(w=40, h=40, cy=24, rx=5, ry=5.5, hr=7.6, span=12, wing_h=8, horn=3, tail=8, spikes=2,
                   eye=((2, 3), (2, 2)), grow=1),
-    "middle": dict(w=56, h=52, cy=28, rx=6, ry=8.5, hr=7.6, span=19, wing_h=13, horn=5, tail=12, spikes=3,
+    "middle": dict(w=56, h=53, cy=28, rx=6, ry=8.5, hr=7.6, span=19, wing_h=13, horn=5, tail=12, spikes=3,
                    eye=((3, 4), (2, 3)), grow=2),
-    "large": dict(w=76, h=68, cy=35, rx=7.5, ry=11.5, hr=9, span=28, wing_h=19, horn=8, tail=17, spikes=4,
+    "large": dict(w=76, h=70, cy=35, rx=7.5, ry=11.5, hr=9, span=28, wing_h=19, horn=8, tail=17, spikes=4,
                   eye=((3, 5), (3, 3)), grow=3),
 }
 
