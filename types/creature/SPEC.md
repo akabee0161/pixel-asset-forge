@@ -1,6 +1,6 @@
 # creature 型
 
-正面かうしろ姿で見せる、1 体が大きめのキャラ（ドラゴン・大きな鳥・ボスなど）。マスの上を 4 方向に歩く 32px の人は `unit`、水の中の魚は `fish`（これから足す）。
+正面かうしろ姿で見せる、1 体が大きめのキャラ（ドラゴン・大きな鳥・ボスなど）。マスの上を 4 方向に歩く 32px の人は `unit`、水の中の魚は `fish`。
 手本は `assets/creature/dragon/`（40×40、正面の羽ばたき 4 コマとうしろ姿）と `assets/creature/eagle_owl/`（88×80）。
 
 出どころは、ゲーム chibi-dragon の絵（2026-12-30 に forge へ入れた。`docs/2026-12-30-backport-from-games-spec.md`）。

@@ -73,7 +73,7 @@ cat assets/item/chest.txt
 
 | 行 | 意味 |
 |---|---|
-| `# type: item` | アセットの種類（`face` / `item` / `tile` / `unit` / `creature` / `stand` / `scene`。`types/` のフォルダの名前） |
+| `# type: item` | アセットの種類（`face` / `item` / `tile` / `unit` / `creature` / `stand` / `scene` / `fish`。`types/` のフォルダの名前） |
 | `# size: 16x16` | 幅×高さ。この後に16文字×16行が続く約束 |
 | `# light: upper-left` | 光源の向き。**ツールは使わない。描き手への約束**で、明るい色を左上に置く |
 | `# bg: transparent` | `.` の塗り方。`transparent` / `#rrggbb` / `gradient:#rrggbb->#rrggbb` |
@@ -96,14 +96,14 @@ cat assets/item/chest.txt
 |---|---|
 | `swatches.json` | 色見本。色の値（`#rrggbb`）と説明だけ。値を持つのはここだけ |
 | `kinds.json` | 種類の一覧と説明（輪郭・肌・髪・被り物・装飾品・刃・武器・盾・地形など）。道具が種類で物を見分ける |
-| `uses/common.json` `unit.json` `tile.json` `face.json` `item.json` | 用途の色。絵の `map` に書く名前で、色見本の名前・種類・説明を持つ。型ごとに1つで、その型のアセットが共有する。`common.json` は全部の型が使う輪郭（`contour`） |
+| `uses/common.json` `unit.json` `tile.json` `face.json` `item.json` など | 用途の色。絵の `map` に書く名前で、色見本の名前・種類・説明を持つ。型ごとに1つで、その型のアセットが共有する。`common.json` は全部の型が使う輪郭（`contour`） |
 
 絵の `map` の右側には**用途の色**を書く。同じ色見本でも用途が違えば別の項目にする
 （宝箱の木 `chest_wood_hi` と家の木 `building_wood_hi` は、どちらも色見本 `wood_hi` だが別の項目）。
 確認の道具は色の名前から物を推測せず、種類（`kinds.json`）を読んで見分ける。
 
 ファイルに RGB を直接書かないので、`swatches.json` の値を直せばその色を使う全アセットが変わる。
-色のファイルは、アセットごとに分けて置いてもよい（`palette/swatches/*.json` と `palette/uses/<型>/*.json`。中身の形は同じ）。
+色のファイルは、アセットごとに分けて置いてもよい（`palette/swatches/*.json` と `palette/uses/<型>/*.json`。中身の形は同じ。実例はコイの `koi.json`）。
 同じ名前を 2 か所に書くと、両方のファイル名を出して止まる。型の名前は `types/<型>/` のフォルダから決まるので、
 フォルダの無い型の `uses/<型>.json` も止まる。
 色見本を増やしたいときは `swatches.json` に足す（[2.6](#26-色を検査する) の手順で測ってから）。
@@ -343,7 +343,24 @@ cat sets/village.txt
 道具は `assets/` に書かないので、描き直しても、手で直した升目は消えない。
 色を試す間は、用途の色の代わりに `#rrggbb` も書ける（PNG だけが出る）。書き方は `tools/draft.py` の冒頭、良い絵にする決まりは [`types/creature/SPEC.md`](../types/creature/SPEC.md) にある。
 
-### 2.10 全アセットの一覧
+### 2.10 魚を部品から組んで泳がせる
+
+```sh
+.venv/bin/python tools/fish_compose.py compose/fish/koi.json --check   # コマが部品から組んだものと同じか
+.venv/bin/python tools/fish_sheet.py                                   # build/fish/koi.png（4 列 × 2 段）
+.venv/bin/python tools/fish_page.py                                    # build/fish.html
+```
+
+見本のコイは、体・ひれ・尾・口の部品（`assets/part/fish/koi/`）を重ねて、口を閉じる 4 コマと伸ばす 4 コマにしている。
+部品を直したら、`--check` を外して走らせると、コマを組み直す。コマは手で直さない。
+
+`build/fish.html` をブラウザで開くと、釣れた画面・泳ぐ動き・図鑑の一覧・影の 4 つの見え方が並び、動きは止める・1 コマ送る・速さを選べる。
+大きさと輪郭は `tools/fish_check.py`、影の似た組は `tools/silhouette_check.py` が調べる。
+
+新しい魚は、灰色で形を描く → `tools/fish_split.py` で部品に分ける → 塗る → 動かす、の順で作る（[`types/fish/SPEC.md`](../types/fish/SPEC.md)）。
+実物の動画から動きを読む道具は `tools/fish_motion.py`（[`types/fish/MOTION.md`](../types/fish/MOTION.md)）。
+
+### 2.11 全アセットの一覧
 
 ```sh
 .venv/bin/python tools/contact_sheet.py
@@ -352,7 +369,7 @@ cat sets/village.txt
 `build/contact_sheet.png` に全アセットを型ごとに並べる。光の向き・輪郭・色味が
 **型をまたいでずれていないか**を見るためのもの（1枚ずつ見ていると気付けない）。
 
-### 2.11 ゲームへ書き出す（ゲームリポジトリにコピーしたとき）
+### 2.12 ゲームへ書き出す（ゲームリポジトリにコピーしたとき）
 
 forge をゲームリポジトリへコピーして使うときは、ゲームで使う生成物を対応表（JSON）に書き、
 `tools/export.py` でゲームが PNG を読むフォルダへ書き出す。
@@ -363,6 +380,7 @@ forge をゲームリポジトリへコピーして使うときは、ゲーム�
 
 対応表は `build/` からの相対パスを、書き出し先のファイル名に対応させる
 （`{"tile/forest.png": "tile-forest.png", "sets/village.png": "tile-village.png"}`）。
+魚のシートは `"fish/<魚の ID>.png"` と書く。
 `export.py` は `build/` を空にして全アセットを描き直してから、対応表どおりにコピーする。
 対応表が誤っていれば（生成物が無い、名前が重なる など）何もコピーせずに止まる。
 **このコマンドはリポジトリの外（書き出し先）を書き換える。** ツアーの他のコマンドと違うので注意。
@@ -383,6 +401,9 @@ render.py ────────── 1枚ずつ PNG（等倍 + x8）      �
 tilemap.py ───────── タイルを並べる                 検証用
 sheet.py ──────────── unit をシートに組む           ゲームに渡す成果物
 sheet_gif.py ──────── unit の動きを GIF にする       目視用
+fish_compose.py ───── 魚の部品を重ねてコマにする
+fish_sheet.py ─────── 魚のコマをシートに組む     ゲームに渡す成果物
+fish_page.py ──────── 魚の見え方と動きのページ   目視用
 item_check.py ─────── 長い持ち物の形が左右対称か     item の確認
 sets.py ───────────── 部品を組んで物にする         ゲームに渡す成果物
 export.py ─────────── 対応表どおりにゲームへ書き出す  ゲームにコピーしたとき
@@ -408,11 +429,16 @@ types/<type>/SPEC.md       型ごとの機械的な規約（寸法・構成・�
 types/<type>/reference/    合格済みのお手本。絵柄はここで揃える（`unit` は `assets/unit/roran/` が手本）
 types/unit/base/           unit の素体（男性・女性の各4方向）。新しい unit を複製して作る土台
 assets/<type>/<name>.txt   アセットの元テキスト（これが正）
+types/fish/base/           魚の形の下絵の見本（灰色のコイ）
+assets/part/fish/<ID>/     魚の部品（fish_compose.py が重ねてコマにする。2.10）
 assets/part/<種類>/        unit の部品（素体抜き。compose.py が重ねてコマにする。2.7）
 drafts/<名前>.py           図形の下描き（draft.py が読む。残すのは見本だけ。正は assets/ の升目）
 compose/<unit>.json        unit の部品の組み立て方（compose.py が読む）
+compose/fish/<ID>.json     魚の部品の組み立て方（fish_compose.py が読む）
+motion/fish/<ID>.json      魚の動画から読み取った動きの記録（fish_motion.py）
 checks/<unit>.json         unit の確認の設定（unit_rules.py が読む）。checks/items.json は item の先端の確認（tip_check.py --items）、
-                           item_not_symmetric.json は左右対称でなくてよい item（item_check.py）、colour_touch_ok.json は見分けなくてよい色の組（check_colors.py）
+                           item_not_symmetric.json は左右対称でなくてよい item（item_check.py）、colour_touch_ok.json は見分けなくてよい色の組（check_colors.py）、
+                           fish_no_mouth.json は口の線を描かない生き物（fish_check.py）、fish_similar.json は影が似ていてよい魚の組（silhouette_check.py）。あとの2つは、要るときに作る
 sheets/<unit>.txt          unit のシート定義
 sets/<物>.txt              物のセットの定義（16px の部品をどう組むか）
 layouts/<map>.txt          tilemap.py --layout に渡すマップ
@@ -435,6 +461,7 @@ seed/face32.py             リポジトリ化前の原型。もう使ってい�
 | `creature`（大きめのキャラ） | 2体6コマ（ドラゴンの正面4コマとうしろ姿、ミミズク） | 自由（実績 24〜104px） | [`types/creature/SPEC.md`](../types/creature/SPEC.md) |
 | `stand`（マスからはみ出す物） | 9点（木3・茂み3・岩2・家1） | 自由（幅は偶数） | [`types/stand/SPEC.md`](../types/stand/SPEC.md) |
 | `scene`（横から見た背景の部品） | 5点（砂の底2・草・岩・遠くの景色） | 64px まで（遠くの景色は幅 135） | [`types/scene/SPEC.md`](../types/scene/SPEC.md) |
+| `fish`（魚と水の生き物） | 1匹8コマ（コイ）＋灰色の下絵 | 32x16・24x24・48x24・80x40 | [`types/fish/SPEC.md`](../types/fish/SPEC.md) |
 
 **「正」はテキストで、PNG は生成物。** 絵を変えるときに編集するのは `assets/**/*.txt` だけで、
 PNG を直接編集しない。
@@ -449,7 +476,7 @@ Claude Code をこのリポジトリで起動して依頼する。Claude は `CL
 
 ### 4.1 依頼の前に決めること
 
-- **型**：`face` / `item` / `tile` / `unit` / `creature` / `stand` / `scene` のどれか。これ以外の型は未定義で、
+- **型**：`face` / `item` / `tile` / `unit` / `creature` / `stand` / `scene` / `fish` のどれか。これ以外の型は未定義で、
   寸法から決める必要がある（Claude は勝手に決めず、確認してくる）
 - **何を描くか**：名前と、見た目の要点（素材、色、状態）
 - **どこで使うか**：どのタイルの上・隣に置くか、どのマップに入るか。見え方の判断に効く
@@ -484,6 +511,7 @@ unit 型で、敵の兵士を1体。ロランと同じ規約・同じシート�
 5. 型ごとの追加確認
    - `tile`：`tilemap.py` の `--repeat` と `--layout` で並べて見る。物のセットなら `sets.py` で組み、`layouts/objects.txt` で見る
    - `unit`：`sheet.py` のプレビューで足元と中心を見る
+   - `fish`：`fish_check.py` を通し、`fish_page.py` のページで動きと影を見る
 6. `check_colors.py` と `contact_sheet.py` を通す
 7. 画像を示して提出する
 
@@ -546,13 +574,13 @@ Claude は自分が何を描いたか知っているので、そう見えてし�
 
 | | |
 |---|---|
-| **確定** | 解像度 `face` = 32x32、`item` = 16x16（役割アイコンは 32x32 でもよい）、`tile` = 16x16、`unit` = 32x32、`creature`・`stand` = 自由、`scene` = 64px まで（遠くの景色は幅 135） |
+| **確定** | 解像度 `face` = 32x32、`item` = 16x16（役割アイコンは 32x32 でもよい）、`tile` = 16x16、`unit` = 32x32、`creature`・`stand` = 自由、`scene` = 64px まで（遠くの景色は幅 135）、`fish` = 32x16・24x24・48x24・80x40 |
 | **確定** | `tile` はシームレス。全周に輪郭を回さない |
 | **確定** | `unit` は足元 y=30・左右中央・背丈24〜26px（子供などは設定の `height` で変える）。シート定義は `sheets/` に置く（`assets/` 不可） |
 | **未確定** | 目指す絵柄（「SFC世代相当」以上の指定はない） |
 | **未確定** | アセットあたりの色数上限。`# max_colors:` は実装済みだがどのアセットでも未使用 |
 | **未確定** | マスターパレットの具体的な色 |
-| **未確定** | `face` / `item` / `tile` / `unit` / `creature` / `stand` / `scene` 以外の型と、その解像度（`fish` は承認済みで、これから足す） |
+| **未確定** | `face` / `item` / `tile` / `unit` / `creature` / `stand` / `scene` / `fish` 以外の型と、その解像度 |
 | **未確定** | `unit` で許す最小の線幅（0.796倍表示で1pxの刃が消えた。[実測](2026-09-23-findings.md#ゲームに入れて分かったこと)。0.796倍はゲーム側で修正予定の経過的な課題で、いずれ縮小されなくなる） |
 | **未確定** | `tile` をゲームへどう渡すか（1枚ずつの PNG / タイルセット / マップの完成品）。`tilemap.py` は検証用 |
 

@@ -1,0 +1,32 @@
+{
+  "koi_back": {
+    "swatch": "koi_sw_back",
+    "kind": "creature",
+    "note": "コイの背と、背中側のひれ（背びれ・尾の上半分）"
+  },
+  "koi_base": {
+    "swatch": "koi_sw_base",
+    "kind": "creature",
+    "note": "コイの体"
+  },
+  "koi_mesh": {
+    "swatch": "koi_sw_mesh",
+    "kind": "creature",
+    "note": "コイの網目（うろこの斜めの線。間隔 4 の斜め）"
+  },
+  "koi_belly": {
+    "swatch": "koi_sw_belly",
+    "kind": "creature",
+    "note": "コイの腹"
+  },
+  "koi_fin_belly": {
+    "swatch": "koi_sw_fin_belly",
+    "kind": "creature",
+    "note": "コイの腹側のひれ（胸びれ・腹びれ・尻びれ・尾の下半分）"
+  },
+  "koi_lip": {
+    "swatch": "koi_sw_lip",
+    "kind": "creature",
+    "note": "コイの口の筒（口を伸ばすコマだけに出る）"
+  }
+}
