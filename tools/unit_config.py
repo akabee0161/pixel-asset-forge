@@ -40,6 +40,8 @@ UnitConfigError（道具は終了コード 2）。parts の役割:
 lift は飛ぶユニットだけが書く（2026-11-29 依頼者。ピコ）。コマの状態（base・idle2・walk_a・atk_hit など）→ 体全体を持ち上げる画素数。
 still_check.py が、持ち上げを除いた位置で base と比べる（体全体の上下の揺れを動きとして許す）。lift を書いたユニットは、
 moves の部品（翼）を歩きでも動かしてよい。書いていないユニットは今までどおり（歩きでは脚だけが動く）。base は必須。
+height（[下限, 上限]）は、芯の背丈がコマの大きさの決まりと違うユニット（子供など）だけが書く。上限は決まりの上限まで。
+front_only（true）は、正面（down）のコマしか無いユニットだけが書く。hand_mirror を走らせない。
 部品の名前は、部品のファイル名の「_<向き>_」より前（dagger_hand_down_base.txt → dagger_hand）。芯は CORE。
 exceptions の check は CHECKS の名前（道具のモジュール名）。
 """
@@ -65,7 +67,7 @@ CHECKS = ("validate", "compose", "body_check", "hand_mirror", "unit_check", "wea
           "order_check", "blade_height", "still_check", "height_check", "tip_check", "part_chars", "eye_check",
           "part_outline", "fist_check", "weapon_mirror", "head_cover_check", "far_fist_check", "grip_centre_check")
 CONFIG_KEYS = {"unit", "compose", "body", "head_chars", "items", "parts", "orders", "eyes", "weapon_check",
-               "exceptions", "lift"}
+               "exceptions", "lift", "height", "front_only"}
 BODIES = ("male", "female")
 EYE_KEYS = {"x", "y"}
 PART_KEYS = {"weapon", "blade", "fist", "grips", "fist_sizes", "moves", "fixed", "open_chars", "head", "eye"}
@@ -131,6 +133,8 @@ class UnitConfig:
     size: int     # コマの大きさ（全コマの芯の幅。32 か 48）
     scale: Scale  # size の体の比率（tools/unit_scale.py）
     lift: dict[str, int] = field(default_factory=dict)  # 飛ぶユニットだけ。コマの状態 → 体全体を持ち上げる画素数
+    height: tuple[int, int] | None = None  # 芯の背丈の範囲。子供などコマの大きさの決まりと違うユニットだけ
+    front_only: bool = False  # 正面だけのユニット。向きの組を比べる確認（hand_mirror）を走らせない
 
     def lift_of(self, state: str) -> int:
         return self.lift.get(state, 0)
@@ -230,7 +234,7 @@ def load_unit_config(path: Path, root: Path = REPO_ROOT) -> UnitConfig:
         raise UnitConfigError(f"{path}: JSON として読めない: {exc}") from None
     _keys(data, CONFIG_KEYS, str(path))
     # eyes は目の部品（parts の eye）が無いときだけ要る。あるときは書けない（下の parts の後で確かめる）
-    missing = sorted(CONFIG_KEYS - {"eyes", "lift"} - set(data))
+    missing = sorted(CONFIG_KEYS - {"eyes", "lift", "height", "front_only"} - set(data))
     if missing:
         raise UnitConfigError(f"{path}: キーが無い {', '.join(missing)}")
     if not isinstance(data["unit"], str) or not isinstance(data["compose"], str):
@@ -374,6 +378,12 @@ def load_unit_config(path: Path, root: Path = REPO_ROOT) -> UnitConfig:
             if not isinstance(exception[key], str) or not exception[key]:
                 raise UnitConfigError(f"{where}.{key}: 空でない文字列")
 
+    front_only = data.get("front_only", False)
+    if not isinstance(front_only, bool):
+        raise UnitConfigError(f"{path.name} の front_only: true か false")
+    if front_only and directions != {"down"}:
+        raise UnitConfigError(f"{path.name} の front_only: 正面（down）のほかの向きのコマがある")
+
     lift = data.get("lift", {})
     if not isinstance(lift, dict):
         raise UnitConfigError(f"{path.name} の lift: オブジェクト（コマの状態 → 持ち上げる画素数）でない")
@@ -386,8 +396,15 @@ def load_unit_config(path: Path, root: Path = REPO_ROOT) -> UnitConfig:
     if lift and "base" not in lift:
         raise UnitConfigError(f"{path.name} の lift: base が無い（書いていないコマは 0）")
 
+    height = data.get("height")
+    if height is not None:
+        if not (isinstance(height, list) and len(height) == 2 and all(_coord(v, frame_size) for v in height)
+                and 1 <= height[0] <= height[1] <= scale.max_height):  # 背丈の確認を丸ごと外せないように上限を置く
+            raise UnitConfigError(f"{path.name} の height: [低い値, 高い値]（1〜{scale.max_height}）でない: {height!r}")
+        height = (height[0], height[1])
+
     return UnitConfig(path, data["unit"], compose_path, hand, data["body"], head_chars, data["items"], data["parts"], orders, eyes,
-                      weapon_check, data["exceptions"], frames, root, frame_size, scale, lift)
+                      weapon_check, data["exceptions"], frames, root, frame_size, scale, lift, height, front_only)
 
 
 def run_check(argv: list[str] | None, description: str, check, ok_message: str, notes=None) -> int:
