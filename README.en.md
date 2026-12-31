@@ -33,7 +33,8 @@ Both were made from text grids in this repository. For example, the 16 lines on 
 
 ## Features
 
-- **Draw:** build PNGs of faces, items, terrain, and characters from grids
+- **Sketch:** reduce shapes such as ellipses and polygons to an outlined pixel art grid, then edit the grid from there
+- **Draw:** build PNGs of faces, items, terrain, characters, and larger creatures from grids
 - **Assemble:** lay terrain out as a map to check the seams, and stack body, hair, and equipment parts into walking and attacking frames
 - **Check:** test sizes, allowed colors, how easily neighboring colors can be told apart, and more
 - **Export:** copy only the images listed in a mapping file into the game's folder
@@ -69,6 +70,7 @@ To use it for a game, copy this whole repository into the game's repository and 
 | `assets/` | The grids the images are made from |
 | `palette/` | Colors and their purpose names |
 | `types/` | Rules for each type (size, structure) and reference art |
+| `drafts/` | A sample sketch |
 | `sheets/`, `sets/`, `layouts/` | How frames, objects, and maps are put together |
 | `tools/`, `tests/` | The tools and their tests |
 
